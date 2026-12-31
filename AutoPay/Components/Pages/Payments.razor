@@ -1,79 +1,115 @@
 @page "/payments"
+@page "/pagos"
 @inject PaymentStore Store
 
-<PageTitle>Payments · AutoPay</PageTitle>
+<PageTitle>Pagos programados · AutoPay</PageTitle>
 
 @if (_snapshot is null)
 {
-    <div class="loading-state"><span class="loader"></span> Loading payments…</div>
+    <div class="loading-state"><span class="loader"></span> Cargando pagos…</div>
 }
 else
 {
     <div class="page-wrap">
         <section class="page-heading-row">
             <div>
-                <div class="eyebrow"><span class="eyebrow-line"></span> PAYMENT OPERATIONS</div>
-                <h1>Scheduled payments</h1>
-                <p>Build a reliable rhythm for every recurring expense.</p>
+                <div class="eyebrow"><span class="eyebrow-line"></span> ADMINISTRACIÓN FINANCIERA</div>
+                <h1>Pagos programados</h1>
+                <p>Organiza los compromisos recurrentes y anticipa cada vencimiento.</p>
             </div>
             <button type="button" class="button button-primary" @onclick="() => _showForm = !_showForm">
-                <span>＋</span> New payment
+                <span>＋</span> Nuevo pago
             </button>
         </section>
 
         <section class="page-stat-grid">
-            <div class="page-stat-card"><span class="micro-label">TOTAL SCHEDULED</span><strong>@_snapshot.Payments.Count(p => p.Status == "Scheduled")</strong><small>Across all categories</small></div>
-            <div class="page-stat-card"><span class="micro-label">UPCOMING AMOUNT</span><strong>$@_snapshot.Payments.Where(p => p.Status == "Scheduled").Sum(p => p.Amount).ToString("N0")</strong><small>Planned outflow</small></div>
-            <div class="page-stat-card"><span class="micro-label">COMPLETED</span><strong>@_snapshot.Payments.Count(p => p.Status == "Paid")</strong><small>Marked as paid</small></div>
+            <div class="page-stat-card"><span class="micro-label">PAGOS PENDIENTES</span><strong>@_snapshot.Payments.Count(p => p.Status == "Scheduled")</strong><small>En todas las categorías</small></div>
+            <div class="page-stat-card"><span class="micro-label">IMPORTE POR CUBRIR</span><strong>$@_snapshot.Payments.Where(p => p.Status == "Scheduled").Sum(p => p.Amount).ToString("N0")</strong><small>Compromisos programados</small></div>
+            <div class="page-stat-card"><span class="micro-label">PAGOS COMPLETADOS</span><strong>@_snapshot.Payments.Count(p => p.Status == "Paid")</strong><small>Marcados como pagados</small></div>
         </section>
 
         @if (_showForm)
         {
             <section class="form-panel glass-panel">
-                <div class="form-panel-heading"><div><span class="micro-label">NEW SCHEDULE</span><h2>Create a payment</h2></div><button class="close-button" type="button" @onclick="() => _showForm = false">×</button></div>
+                <div class="form-panel-heading">
+                    <div><span class="micro-label">NUEVO REGISTRO</span><h2>Programar un pago</h2></div>
+                    <button class="close-button" type="button" @onclick="() => _showForm = false" aria-label="Cerrar formulario">×</button>
+                </div>
                 <EditForm Model="_draft" OnValidSubmit="CreatePaymentAsync">
                     <DataAnnotationsValidator />
                     <div class="form-grid">
-                        <label class="field"><span>Payment name</span><InputText @bind-Value="_draft.Name" placeholder="e.g. Design software" /></label>
-                        <label class="field"><span>Amount (USD)</span><InputNumber @bind-Value="_draft.Amount" min="1" /></label>
-                        <label class="field"><span>Category</span><InputSelect @bind-Value="_draft.Category"><option>Software</option><option>Tools</option><option>Promotion</option><option>Rent</option><option>Learning</option><option>Salary</option></InputSelect></label>
-                        <label class="field"><span>Due date</span><InputDate @bind-Value="_draft.DueDate" /></label>
-                        <label class="field"><span>Frequency</span><InputSelect @bind-Value="_draft.Frequency"><option>Weekly</option><option>Monthly</option><option>Quarterly</option><option>Yearly</option><option>One-time</option></InputSelect></label>
-                        <label class="field"><span>Payment method</span><InputSelect @bind-Value="_draft.Method"><option>Wise</option><option>Visa •• 4242</option><option>Bank transfer</option><option>Dropbox Storage</option></InputSelect></label>
+                        <label class="field"><span>Nombre del pago</span><InputText @bind-Value="_draft.Name" placeholder="Ej. Suscripción de diseño" /></label>
+                        <label class="field"><span>Importe (USD)</span><InputNumber @bind-Value="_draft.Amount" min="1" /></label>
+                        <label class="field"><span>Categoría</span>
+                            <InputSelect @bind-Value="_draft.Category">
+                                <option value="Salary">Nómina</option>
+                                <option value="Tools">Herramientas</option>
+                                <option value="Software">Software</option>
+                                <option value="Promotion">Promoción</option>
+                                <option value="Rent">Renta</option>
+                                <option value="Learning">Aprendizaje</option>
+                            </InputSelect>
+                        </label>
+                        <label class="field"><span>Fecha de vencimiento</span><InputDate @bind-Value="_draft.DueDate" /></label>
+                        <label class="field"><span>Frecuencia</span>
+                            <InputSelect @bind-Value="_draft.Frequency">
+                                <option value="Weekly">Cada semana</option>
+                                <option value="Monthly">Cada mes</option>
+                                <option value="Quarterly">Cada trimestre</option>
+                                <option value="Yearly">Cada año</option>
+                                <option value="One-time">Una sola vez</option>
+                            </InputSelect>
+                        </label>
+                        <label class="field"><span>Medio de pago</span>
+                            <InputSelect @bind-Value="_draft.Method">
+                                <option value="Wise">Wise</option>
+                                <option value="Visa •• 4242">Visa •• 4242</option>
+                                <option value="Bank transfer">Transferencia bancaria</option>
+                                <option value="Dropbox Storage">Almacenamiento Dropbox</option>
+                            </InputSelect>
+                        </label>
                     </div>
                     <div class="form-errors"><ValidationSummary /></div>
-                    <div class="form-actions"><span class="muted-note">This creates a schedule record. It does not move money.</span><button class="button button-primary" type="submit">Save schedule <span>→</span></button></div>
+                    <div class="form-actions">
+                        <span class="muted-note">Este formulario registra un compromiso. No realiza transferencias de dinero.</span>
+                        <button class="button button-primary" type="submit">Guardar programación <span>→</span></button>
+                    </div>
                 </EditForm>
             </section>
         }
 
         <section class="table-panel glass-panel">
             <div class="table-toolbar">
-                <div><span class="micro-label">YOUR WORKSPACE</span><h2>All schedules <span class="count-badge">@_snapshot.Payments.Count</span></h2></div>
+                <div><span class="micro-label">TU ESPACIO DE TRABAJO</span><h2>Todos los pagos <span class="count-badge">@_snapshot.Payments.Count</span></h2></div>
                 <div class="table-filters">
-                    <input class="search-input" placeholder="Search payments…" @bind="_search" @bind:event="oninput" />
-                    <select class="filter-select" @bind="_statusFilter"><option value="All">All statuses</option><option>Scheduled</option><option>Paid</option><option>Cancelled</option></select>
+                    <input class="search-input" placeholder="Buscar pago o categoría…" @bind="_search" @bind:event="oninput" />
+                    <select class="filter-select" @bind="_statusFilter">
+                        <option value="All">Todos los estados</option>
+                        <option value="Scheduled">Programados</option>
+                        <option value="Paid">Pagados</option>
+                        <option value="Cancelled">Cancelados</option>
+                    </select>
                 </div>
             </div>
             <div class="table-scroll">
                 <table class="data-table">
-                    <thead><tr><th>PAYMENT</th><th>CATEGORY</th><th>DUE DATE</th><th>FREQUENCY</th><th>METHOD</th><th>AMOUNT</th><th>STATUS</th><th></th></tr></thead>
+                    <thead><tr><th>PAGO</th><th>CATEGORÍA</th><th>VENCIMIENTO</th><th>FRECUENCIA</th><th>MEDIO</th><th>IMPORTE</th><th>ESTADO</th><th>ACCIONES</th></tr></thead>
                     <tbody>
                         @foreach (var payment in FilteredPayments)
                         {
                             <tr>
-                                <td><div class="table-primary-cell"><span class="payment-symbol">@payment.Name[..1].ToUpperInvariant()</span><strong>@payment.Name</strong></div></td>
-                                <td><span class="category-tag">@payment.Category</span></td>
-                                <td>@payment.DueDate.ToString("MMM dd, yyyy")</td>
-                                <td>@payment.Frequency</td>
-                                <td>@payment.Method</td>
+                                <td><div class="table-primary-cell"><span class="payment-symbol">@GetInitial(payment.Name)</span><strong>@DisplayText.PaymentName(payment.Name)</strong></div></td>
+                                <td><span class="category-tag">@DisplayText.Category(payment.Category)</span></td>
+                                <td>@payment.DueDate.ToString("dd MMM yyyy")</td>
+                                <td>@DisplayText.Frequency(payment.Frequency)</td>
+                                <td>@DisplayText.Method(payment.Method)</td>
                                 <td class="amount-cell">$@payment.Amount.ToString("N2")</td>
-                                <td><span class="status-pill status-@payment.Status.ToLowerInvariant()">@payment.Status</span></td>
+                                <td><span class="status-pill status-@payment.Status.ToLowerInvariant()">@DisplayText.Status(payment.Status)</span></td>
                                 <td class="row-actions">
                                     @if (payment.Status == "Scheduled")
                                     {
-                                        <button type="button" class="text-action" @onclick="() => MarkPaidAsync(payment.Id)">Mark paid</button>
-                                        <button type="button" class="text-action muted-action" @onclick="() => CancelAsync(payment.Id)">Cancel</button>
+                                        <button type="button" class="text-action" @onclick="() => MarkPaidAsync(payment.Id)">Marcar pagado</button>
+                                        <button type="button" class="text-action muted-action" @onclick="() => CancelAsync(payment.Id)">Cancelar</button>
                                     }
                                 </td>
                             </tr>
@@ -82,15 +118,21 @@ else
                 </table>
                 @if (!FilteredPayments.Any())
                 {
-                    <div class="table-empty"><span>⌕</span><strong>No matching payments</strong><small>Try a different search or status filter.</small></div>
+                    <div class="table-empty"><span>⌕</span><strong>No hay pagos coincidentes</strong><small>Prueba con otro término o cambia el filtro de estado.</small></div>
                 }
             </div>
-            <div class="table-footnote"><span><i></i> Local demo data</span><span>Showing @FilteredPayments.Count() of @_snapshot.Payments.Count records</span></div>
+            <div class="table-footnote"><span><i></i> Datos locales de demostración</span><span>Mostrando @FilteredPayments.Count() de @_snapshot.Payments.Count registros</span></div>
         </section>
     </div>
 }
 
 @code {
+    [SupplyParameterFromQuery(Name = "categoria")]
+    public string? CategoriaInicial { get; set; }
+
+    [SupplyParameterFromQuery(Name = "crear")]
+    public bool CrearInicial { get; set; }
+
     private AppSnapshot? _snapshot;
     private bool _showForm;
     private string _search = "";
@@ -99,9 +141,19 @@ else
 
     private IEnumerable<ScheduledPayment> FilteredPayments => (_snapshot?.Payments ?? [])
         .Where(p => _statusFilter == "All" || p.Status == _statusFilter)
-        .Where(p => string.IsNullOrWhiteSpace(_search) || p.Name.Contains(_search, StringComparison.OrdinalIgnoreCase) || p.Category.Contains(_search, StringComparison.OrdinalIgnoreCase));
+        .Where(p => string.IsNullOrWhiteSpace(_search)
+            || DisplayText.PaymentName(p.Name).Contains(_search, StringComparison.OrdinalIgnoreCase)
+            || DisplayText.Category(p.Category).Contains(_search, StringComparison.OrdinalIgnoreCase));
 
-    protected override async Task OnInitializedAsync() => await ReloadAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+        if (CategoryCatalog.FindByKey(CategoriaInicial) is not null)
+        {
+            _draft.Category = CategoriaInicial!;
+        }
+        _showForm = CrearInicial;
+    }
 
     private async Task CreatePaymentAsync()
     {
@@ -124,6 +176,9 @@ else
     }
 
     private async Task ReloadAsync() => _snapshot = await Store.GetSnapshotAsync();
+
+    private static string GetInitial(string value) =>
+        string.IsNullOrWhiteSpace(value) ? "A" : char.ToUpperInvariant(value[0]).ToString();
 
     private static ScheduledPayment NewDraft() => new()
     {
