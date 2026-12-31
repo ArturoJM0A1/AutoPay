@@ -1,0 +1,67 @@
+@page "/transactions"
+@inject PaymentStore Store
+
+<PageTitle>Transactions · AutoPay</PageTitle>
+
+@if (_snapshot is null)
+{
+    <div class="loading-state"><span class="loader"></span> Loading transactions…</div>
+}
+else
+{
+    <div class="page-wrap">
+        <section class="page-heading-row">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> FINANCIAL ACTIVITY</div><h1>Transactions</h1><p>A clear record of payment activity across your workspace.</p></div>
+            <div class="period-select"><span class="period-dot"></span> Last 30 days <span>⌄</span></div>
+        </section>
+
+        <section class="page-stat-grid">
+            <div class="page-stat-card"><span class="micro-label">TOTAL PROCESSED</span><strong>$@_snapshot.Transactions.Where(t => t.Status == "Completed").Sum(t => t.Amount).ToString("N0")</strong><small><span class="trend-up">↗ 6.7%</span> this month</small></div>
+            <div class="page-stat-card"><span class="micro-label">TRANSACTIONS</span><strong>@_snapshot.Transactions.Count</strong><small>Recorded payments</small></div>
+            <div class="page-stat-card"><span class="micro-label">PENDING REVIEW</span><strong>@_snapshot.Transactions.Count(t => t.Status == "Pending")</strong><small>Requires attention</small></div>
+        </section>
+
+        <section class="table-panel glass-panel">
+            <div class="table-toolbar">
+                <div><span class="micro-label">ACTIVITY LOG</span><h2>Recent transactions <span class="count-badge">@_snapshot.Transactions.Count</span></h2></div>
+                <input class="search-input" placeholder="Search by name or reference…" @bind="_search" @bind:event="oninput" />
+            </div>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead><tr><th>DESCRIPTION</th><th>REFERENCE</th><th>DATE</th><th>PAYMENT METHOD</th><th>AMOUNT</th><th>STATUS</th></tr></thead>
+                    <tbody>
+                        @foreach (var transaction in FilteredTransactions)
+                        {
+                            <tr>
+                                <td><div class="table-primary-cell"><span class="payment-symbol transaction-symbol">↗</span><strong>@transaction.Name</strong></div></td>
+                                <td><span class="reference-code">@transaction.Reference</span></td>
+                                <td>@transaction.Date.ToString("MMM dd, yyyy")</td>
+                                <td>@transaction.Method</td>
+                                <td class="amount-cell">$@transaction.Amount.ToString("N2")</td>
+                                <td><span class="status-pill status-@transaction.Status.ToLowerInvariant()">@transaction.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (!FilteredTransactions.Any())
+                {
+                    <div class="table-empty"><strong>No transactions found</strong><small>Try searching with another term.</small></div>
+                }
+            </div>
+            <div class="table-footnote"><span><i></i> Records stored in this workspace</span><span>@FilteredTransactions.Count() results</span></div>
+        </section>
+        <p class="compliance-note">Transaction entries are workspace records for demonstration. They are not bank statements or evidence of settlement.</p>
+    </div>
+}
+
+@code {
+    private AppSnapshot? _snapshot;
+    private string _search = "";
+
+    private IEnumerable<TransactionRecord> FilteredTransactions => (_snapshot?.Transactions ?? [])
+        .Where(t => string.IsNullOrWhiteSpace(_search)
+            || t.Name.Contains(_search, StringComparison.OrdinalIgnoreCase)
+            || t.Reference.Contains(_search, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync() => _snapshot = await Store.GetSnapshotAsync();
+}

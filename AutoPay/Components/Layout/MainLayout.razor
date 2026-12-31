@@ -1,0 +1,62 @@
+@inherits LayoutComponentBase
+
+<div class="app-scene">
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <div class="ambient ambient-three"></div>
+
+    <aside class="sidebar-rail" aria-label="Main navigation">
+        <a class="rail-brand" href="/" aria-label="AutoPay home">a<span>b</span></a>
+        <nav class="rail-nav">
+            <NavLink href="/" Match="NavLinkMatch.All" class="rail-link" title="Overview">
+                <span class="rail-icon">⌂</span><span class="sr-only">Overview</span>
+            </NavLink>
+            <NavLink href="/payments" class="rail-link" title="Payments">
+                <span class="rail-icon">▤</span><span class="sr-only">Payments</span>
+            </NavLink>
+            <NavLink href="/transactions" class="rail-link" title="Transactions">
+                <span class="rail-icon">◷</span><span class="sr-only">Transactions</span>
+            </NavLink>
+            <NavLink href="/customers" class="rail-link" title="Customers">
+                <span class="rail-icon">♙</span><span class="sr-only">Customers</span>
+            </NavLink>
+            <NavLink href="/settings" class="rail-link" title="Settings">
+                <span class="rail-icon">⚙</span><span class="sr-only">Settings</span>
+            </NavLink>
+        </nav>
+        <div class="rail-bottom">
+            <span class="rail-status-dot"></span>
+            <span class="sr-only">Demo environment</span>
+        </div>
+    </aside>
+
+    <div class="app-frame">
+        <header class="topbar">
+            <div class="mobile-brand"><a href="/">AutoPay<span>.</span></a></div>
+            <nav class="top-nav" aria-label="Workspace sections">
+                <NavLink href="/" Match="NavLinkMatch.All">Dashboard</NavLink>
+                <NavLink href="/payments">Payments</NavLink>
+                <NavLink href="/transactions">Transactions</NavLink>
+                <NavLink href="/customers">Customers</NavLink>
+                <NavLink href="/settings">Settings</NavLink>
+            </nav>
+            <div class="topbar-right">
+                <span class="environment-pill"><span></span> Demo workspace</span>
+                <button class="profile-button" type="button" aria-label="Signed in as Alex Morgan">
+                    <span class="profile-avatar">AM</span>
+                    <span class="profile-copy"><strong>Alex Morgan</strong><small>Workspace owner</small></span>
+                    <span class="profile-chevron">⌄</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            @Body
+        </main>
+
+        <footer class="app-footer">
+            <span>AutoPay workspace</span>
+            <span>Secure by design <i></i> Built for clarity</span>
+        </footer>
+    </div>
+</div>

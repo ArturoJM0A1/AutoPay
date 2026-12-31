@@ -1,0 +1,82 @@
+@page "/settings"
+@inject PaymentStore Store
+
+<PageTitle>Settings · AutoPay</PageTitle>
+
+@if (_settings is null)
+{
+    <div class="loading-state"><span class="loader"></span> Loading workspace settings…</div>
+}
+else
+{
+    <div class="page-wrap settings-wrap">
+        <section class="page-heading-row">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> WORKSPACE CONFIGURATION</div><h1>Settings</h1><p>Set the defaults for your payment workspace.</p></div>
+            <span class="saved-indicator"><i></i> Local settings</span>
+        </section>
+
+        <div class="settings-layout">
+            <nav class="settings-nav"><a class="active" href="#workspace">Workspace</a><a href="#notifications">Notifications</a><a href="#approvals">Approvals</a><a href="#providers">Providers</a></nav>
+            <div class="settings-content">
+                <section class="settings-section glass-panel" id="workspace">
+                    <div class="settings-section-heading"><div><span class="micro-label">GENERAL</span><h2>Workspace details</h2><p>Identity and default billing preferences.</p></div><span class="settings-icon">⌘</span></div>
+                    <EditForm Model="_settings" OnValidSubmit="SaveAsync">
+                        <DataAnnotationsValidator />
+                        <div class="form-grid settings-form-grid">
+                            <label class="field"><span>Workspace name</span><InputText @bind-Value="_settings.WorkspaceName" /></label>
+                            <label class="field"><span>Billing email</span><InputText @bind-Value="_settings.BillingEmail" /></label>
+                            <label class="field"><span>Default currency</span><InputSelect @bind-Value="_settings.Currency"><option>USD</option><option>MXN</option><option>EUR</option><option>GBP</option></InputSelect></label>
+                        </div>
+                        <div class="form-errors"><ValidationSummary /></div>
+                        <div class="settings-divider"></div>
+                        <div class="settings-section-heading compact" id="notifications"><div><span class="micro-label">COMMUNICATION</span><h2>Notifications</h2><p>Choose which workspace updates you receive.</p></div></div>
+                        <div class="setting-row"><div><strong>Email notifications</strong><small>Receive important payment and account updates.</small></div><label class="switch"><InputCheckbox @bind-Value="_settings.EmailNotifications" /><span></span></label></div>
+                        <div class="setting-row"><div><strong>Weekly summary</strong><small>A digest of upcoming schedules and recent activity.</small></div><label class="switch"><InputCheckbox @bind-Value="_settings.WeeklySummary" /><span></span></label></div>
+                        <div class="settings-divider"></div>
+                        <div class="settings-section-heading compact" id="approvals"><div><span class="micro-label">PAYMENT SAFEGUARDS</span><h2>Approval policy</h2><p>Require a review before a schedule is marked ready.</p></div></div>
+                        <div class="setting-row"><div><strong>Require manual approval</strong><small>Enabling this adds a review step to new schedules.</small></div><label class="switch"><InputCheckbox @bind-Value="_settings.RequireApproval" /><span></span></label></div>
+                        <div class="settings-actions"><span class="muted-note">@_saveMessage</span><button class="button button-primary" type="submit">Save changes <span>→</span></button></div>
+                    </EditForm>
+                </section>
+
+                <section class="settings-section glass-panel provider-settings" id="providers">
+                    <div class="settings-section-heading"><div><span class="micro-label">CONNECTED SERVICES</span><h2>Payment providers</h2><p>Demo connection records for this workspace.</p></div><span class="settings-icon">⌁</span></div>
+                    @if (_snapshot is not null)
+                    {
+                        @foreach (var method in _snapshot.Methods)
+                        {
+                            <div class="provider-setting-row"><div class="provider-mini-logo">@method.Provider[..1]</div><div class="provider-setting-copy"><strong>@method.Provider</strong><small>@method.Detail</small></div><span class="provider-state @(method.IsActive ? "is-on" : "is-off")">@(method.IsActive ? "Connected" : "Paused")</span><button class="text-action" type="button" @onclick="() => ToggleMethodAsync(method.Id, method.IsActive)">@(method.IsActive ? "Disable" : "Enable")</button></div>
+                        }
+                    }
+                    <div class="integration-note"><span>ⓘ</span><p>These are local provider records only. Live authorization, webhooks and money movement require a separately configured payment integration.</p></div>
+                </section>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private WorkspaceSettings? _settings;
+    private AppSnapshot? _snapshot;
+    private string _saveMessage = "Changes stay in this demo workspace.";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _snapshot = await Store.GetSnapshotAsync();
+        _settings = _snapshot.Settings;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_settings is null) return;
+        await Store.SaveSettingsAsync(_settings);
+        _saveMessage = "Settings saved.";
+        _snapshot = await Store.GetSnapshotAsync();
+    }
+
+    private async Task ToggleMethodAsync(Guid id, bool active)
+    {
+        await Store.SetMethodActiveAsync(id, !active);
+        _snapshot = await Store.GetSnapshotAsync();
+    }
+}

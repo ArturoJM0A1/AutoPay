@@ -1,0 +1,56 @@
+@page "/customers"
+@inject PaymentStore Store
+
+<PageTitle>Customers · AutoPay</PageTitle>
+
+@if (_snapshot is null)
+{
+    <div class="loading-state"><span class="loader"></span> Loading customers…</div>
+}
+else
+{
+    <div class="page-wrap">
+        <section class="page-heading-row">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> RELATIONSHIP MANAGEMENT</div><h1>Customers & teams</h1><p>Keep workspace contacts and account status in sync.</p></div>
+            <div class="customer-count"><strong>@_snapshot.Customers.Count</strong><span>workspace contacts</span></div>
+        </section>
+
+        <section class="customer-summary-grid">
+            <div class="customer-summary"><span class="micro-label">ACTIVE CUSTOMERS</span><strong>@_snapshot.Customers.Count(c => c.Status == "Active")</strong><small>Currently enabled</small></div>
+            <div class="customer-summary"><span class="micro-label">MONTHLY VALUE</span><strong>$@_snapshot.Customers.Sum(c => c.MonthlySpend).ToString("N0")</strong><small>Across listed accounts</small></div>
+            <div class="customer-summary"><span class="micro-label">PAUSED ACCOUNTS</span><strong>@_snapshot.Customers.Count(c => c.Status == "Paused")</strong><small>Not currently active</small></div>
+        </section>
+
+        <section class="customers-grid">
+            @foreach (var customer in _snapshot.Customers)
+            {
+                <article class="customer-card glass-panel">
+                    <div class="customer-card-top"><div class="customer-avatar">@customer.Initials</div><span class="status-pill status-@customer.Status.ToLowerInvariant()">@customer.Status</span></div>
+                    <h2>@customer.Name</h2>
+                    <p class="customer-company">@customer.Company</p>
+                    <p class="customer-email">@customer.Email</p>
+                    <div class="customer-card-divider"></div>
+                    <div class="customer-details"><div><span class="micro-label">PLAN</span><strong>@customer.Plan</strong></div><div><span class="micro-label">MONTHLY VALUE</span><strong>$@customer.MonthlySpend.ToString("N0")</strong></div></div>
+                    <button class="customer-toggle" type="button" @onclick="() => ToggleCustomerAsync(customer.Id, customer.Status)">
+                        @(customer.Status == "Active" ? "Pause account" : "Reactivate account") <span>→</span>
+                    </button>
+                </article>
+            }
+        </section>
+        <p class="compliance-note">Customer profiles are sample workspace data. No customer invitations or external messages are sent.</p>
+    </div>
+}
+
+@code {
+    private AppSnapshot? _snapshot;
+
+    protected override async Task OnInitializedAsync() => await ReloadAsync();
+
+    private async Task ToggleCustomerAsync(Guid id, string currentStatus)
+    {
+        await Store.SetCustomerStatusAsync(id, currentStatus == "Active" ? "Paused" : "Active");
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync() => _snapshot = await Store.GetSnapshotAsync();
+}

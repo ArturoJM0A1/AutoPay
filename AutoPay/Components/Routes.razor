@@ -1,0 +1,16 @@
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="typeof(MainLayout)">
+            <section class="empty-state">
+                <span class="eyebrow">404 / NOT FOUND</span>
+                <h1>This page is off the map.</h1>
+                <p>The address may be outdated or the page may have moved.</p>
+                <a class="button button-primary" href="/">Return to overview</a>
+            </section>
+        </LayoutView>
+    </NotFound>
+</Router>

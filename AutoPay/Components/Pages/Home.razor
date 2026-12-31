@@ -1,0 +1,259 @@
+@page "/"
+@inject PaymentStore Store
+
+<PageTitle>Dashboard · AutoPay</PageTitle>
+
+@if (_snapshot is null)
+{
+    <div class="loading-state"><span class="loader"></span> Preparing your workspace…</div>
+}
+else
+{
+    <div class="dashboard-page">
+        <section class="dashboard-heading">
+            <div class="heading-copy">
+                <div class="eyebrow"><span class="eyebrow-line"></span> PAYMENT OPERATIONS / OVERVIEW</div>
+                <h1>Automatic<br />payment control</h1>
+                <p class="heading-subtitle">Everything recurring, organized in one clear view.</p>
+            </div>
+
+            <div class="health-widget">
+                <div class="health-ring"><div><strong>@_snapshot.Metrics.HealthyDays</strong><small>days</small></div></div>
+                <div class="health-copy"><span class="micro-label">SYSTEM HEALTH</span><strong>All systems steady</strong><small>Next review in 3 days</small></div>
+            </div>
+
+            <div class="metric-strip">
+                <div class="metric-block">
+                    <span class="micro-label">TOTAL BALANCE</span>
+                    <strong>$@_snapshot.Metrics.TotalBalance.ToString("N0")</strong>
+                    <small><span class="trend-up">↗ 8.4%</span> vs last month</small>
+                </div>
+                <div class="metric-block">
+                    <span class="micro-label">MONTHLY PROFIT</span>
+                    <strong>$@_snapshot.Metrics.MonthlyProfit.ToString("N0")</strong>
+                    <small><span class="trend-up">↗ 4.2%</span> net growth</small>
+                </div>
+                <div class="metric-block">
+                    <span class="micro-label">MONTHLY PAYMENTS</span>
+                    <strong>$@_snapshot.Metrics.MonthlyPayments.ToString("N0")</strong>
+                    <small>Across all providers</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="toolbar-row">
+            <div class="category-filters" aria-label="Filter payments by category">
+                @foreach (var category in Categories)
+                {
+                    <button type="button" class="filter-chip @(_activeCategory == category ? "selected" : "")" @onclick="() => _activeCategory = category">@category</button>
+                }
+            </div>
+            <div class="toolbar-actions">
+                <span class="data-label"><span></span> LIVE DEMO DATA</span>
+                <a class="round-action" href="/payments" title="Create payment">＋</a>
+            </div>
+        </section>
+
+        <section class="dashboard-grid">
+            <div class="overview-panel glass-panel">
+                <div class="panel-topline">
+                    <div class="workspace-identity">
+                        <div class="workspace-mark">N</div>
+                        <div><strong>@_snapshot.Settings.WorkspaceName</strong><small>Payment workspace</small></div>
+                    </div>
+                    <div class="team-stack" title="Workspace collaborators">
+                        <span class="team-avatar avatar-coral">MC</span>
+                        <span class="team-avatar avatar-sand">OG</span>
+                        <span class="team-avatar avatar-lilac">SR</span>
+                        <span class="team-avatar avatar-yellow">NW</span>
+                        <a class="team-add" href="/customers" aria-label="View customers">+</a>
+                    </div>
+                    <div class="panel-tools"><span>•••</span><span>↗</span></div>
+                </div>
+
+                <div class="activity-line"><i></i><span></span><i></i><span></span><i></i></div>
+
+                <div class="overview-cards">
+                    <section class="inner-card calendar-card">
+                        <div class="card-heading">
+                            <div><span class="micro-label">PAYMENT CALENDAR</span><strong>@_visibleMonth.ToString("MMMM yyyy")</strong></div>
+                            <div class="month-controls">
+                                <button type="button" @onclick="() => ChangeMonth(-1)" aria-label="Previous month">‹</button>
+                                <button type="button" @onclick="() => ChangeMonth(1)" aria-label="Next month">›</button>
+                            </div>
+                        </div>
+                        <div class="calendar-grid">
+                            @foreach (var day in Weekdays)
+                            {
+                                <span class="calendar-weekday">@day</span>
+                            }
+                            @foreach (var cell in CalendarDays)
+                            {
+                                @if (cell.Day.HasValue)
+                                {
+                                    <button type="button"
+                                            class="calendar-day @(cell.Day == _selectedDay ? "is-selected" : "") @(cell.HasPayment ? "has-payment" : "")"
+                                            @onclick="() => SelectDay(cell.Day.Value)">
+                                        @cell.Day
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="calendar-day is-empty"></span>
+                                }
+                            }
+                        </div>
+                        <div class="calendar-legend"><span></span> Scheduled payment <b>@_visibleMonth.ToString("MMM d")</b></div>
+                    </section>
+
+                    <section class="inner-card plan-card">
+                        <span class="micro-label">WORKSPACE PLAN</span>
+                        <div class="plan-options">
+                            @foreach (var plan in Plans)
+                            {
+                                <button type="button" class="plan-pill @(_activePlan == plan ? "selected" : "")" @onclick="() => _activePlan = plan">@plan</button>
+                            }
+                        </div>
+                        <div class="plan-price"><strong>@PlanPrice</strong><span>/ personal user<br />per month</span></div>
+                        <div class="plan-foot"><span class="status-dot"></span> @_activePlan plan selected</div>
+                    </section>
+
+                    <section class="inner-card allocation-card">
+                        <div class="card-heading"><span class="micro-label">CASHFLOW ALLOCATION</span><span class="allocation-period">THIS MONTH</span></div>
+                        <div class="bar-chart">
+                            <div class="bar-unit"><span class="bar-value">$12k</span><div class="bar bar-one"></div><small>Tools</small></div>
+                            <div class="bar-unit"><span class="bar-value">$18k</span><div class="bar bar-two"></div><small>People</small></div>
+                            <div class="bar-unit"><span class="bar-value">$9k</span><div class="bar bar-three"></div><small>Growth</small></div>
+                            <div class="bar-unit"><span class="bar-value">$7k</span><div class="bar bar-four"></div><small>Other</small></div>
+                        </div>
+                        <div class="chart-caption"><span>↗ 12.8%</span> lower than last month</div>
+                    </section>
+                </div>
+
+                <div class="overview-footer">
+                    <div class="footer-stat"><span class="micro-label">SCHEDULED THIS WEEK</span><strong>@_snapshot.Payments.Count(p => p.Status == "Scheduled") <small>payments</small></strong></div>
+                    <div class="footer-stat"><span class="micro-label">ACTIVE METHODS</span><strong>@_snapshot.Methods.Count(m => m.IsActive) <small>providers</small></strong></div>
+                    <div class="footer-stat"><span class="micro-label">NEXT PAYMENT</span><strong>@NextPaymentAmount <small>USD</small></strong></div>
+                    <div class="footer-stat footer-stat-wide"><span class="micro-label">DEFAULT ROUTE</span><strong>Wise <span class="mini-check">✓</span></strong></div>
+                </div>
+            </div>
+
+            <aside class="provider-column">
+                <div class="side-card provider-summary">
+                    <div class="provider-card-top">
+                        <div class="provider-icon icon-wise">W</div>
+                        <div class="provider-title"><strong>Wise Business</strong><small>Primary account</small></div>
+                        <span class="connected-indicator"></span>
+                    </div>
+                    <span class="micro-label">AVAILABLE BALANCE</span>
+                    <div class="provider-amount">$@(_snapshot.Metrics.TotalBalance.ToString("N0"))</div>
+                    <div class="provider-bottom"><span class="connected-label"><i></i> Connected</span><a href="/settings">Manage ↗</a></div>
+                </div>
+
+                <div class="side-card provider-featured">
+                    <div class="provider-card-top">
+                        <div class="provider-icon icon-dropbox">⌘</div>
+                        <div class="provider-title"><strong>Dropbox Storage</strong><small>Monthly subscription</small></div>
+                        <button type="button" class="icon-edit" @onclick="() => ToggleMethodAsync(FindMethod("Dropbox Storage"))" aria-label="Toggle Dropbox method">↗</button>
+                    </div>
+                    <span class="micro-label">NEXT PAYMENT</span>
+                    <div class="provider-amount">$299 <small>.00</small></div>
+                    <div class="provider-bottom"><span class="due-date-label">Due @DateTime.Today.AddDays(8).ToString("MMM dd")</span><span class="soft-badge">Scheduled</span></div>
+                </div>
+
+                <div class="side-card upcoming-card">
+                    <div class="upcoming-heading"><div><span class="micro-label">UP NEXT</span><strong>Upcoming payments</strong></div><a href="/payments">View all ↗</a></div>
+                    @foreach (var payment in VisiblePayments.Take(3))
+                    {
+                        <div class="upcoming-row">
+                            <div class="upcoming-symbol">@GetInitial(payment.Name)</div>
+                            <div class="upcoming-copy"><strong>@payment.Name</strong><small>@payment.DueDate.ToString("MMM dd") · @payment.Method</small></div>
+                            <b>$@payment.Amount.ToString("N0")</b>
+                        </div>
+                    }
+                    @if (!VisiblePayments.Any())
+                    {
+                        <p class="muted-note">No payments in this category.</p>
+                    }
+                </div>
+            </aside>
+        </section>
+
+        <section class="dashboard-bottomline">
+            <div><span class="bottomline-dot"></span> Your payment schedule is up to date.</div>
+            <a href="/payments">Review all scheduled payments <span>→</span></a>
+        </section>
+    </div>
+}
+
+@code {
+    private static readonly string[] Categories = ["All", "Salary", "Tools", "Software", "Promotion", "Rent", "Learning"];
+    private static readonly string[] Plans = ["Professional", "Organization", "Enterprise"];
+    private static readonly string[] Weekdays = ["M", "T", "W", "T", "F", "S", "S"];
+    private AppSnapshot? _snapshot;
+    private string _activeCategory = "All";
+    private string _activePlan = "Enterprise";
+    private DateTime _visibleMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private int _selectedDay = DateTime.Today.Day;
+
+    private IEnumerable<ScheduledPayment> VisiblePayments =>
+        (_snapshot?.Payments ?? []).Where(p => _activeCategory == "All" || p.Category.Equals(_activeCategory, StringComparison.OrdinalIgnoreCase));
+
+    private string PlanPrice => _activePlan switch
+    {
+        "Professional" => "$19",
+        "Organization" => "$49",
+        _ => "$75"
+    };
+
+    private string NextPaymentAmount
+    {
+        get
+        {
+            var next = _snapshot?.Payments.Where(p => p.Status == "Scheduled").OrderBy(p => p.DueDate).FirstOrDefault();
+            return next is null ? "—" : next.Amount.ToString("N0");
+        }
+    }
+
+    private IEnumerable<CalendarCell> CalendarDays
+    {
+        get
+        {
+            var daysInMonth = DateTime.DaysInMonth(_visibleMonth.Year, _visibleMonth.Month);
+            var firstDayOffset = ((int)_visibleMonth.DayOfWeek + 6) % 7;
+            var cells = (int)Math.Ceiling((firstDayOffset + daysInMonth) / 7d) * 7;
+            var dueDays = _snapshot?.Payments
+                .Where(p => p.DueDate.Year == _visibleMonth.Year && p.DueDate.Month == _visibleMonth.Month && p.Status == "Scheduled")
+                .Select(p => p.DueDate.Day).ToHashSet() ?? [];
+            return Enumerable.Range(0, cells).Select(i =>
+            {
+                var day = i - firstDayOffset + 1;
+                return day < 1 || day > daysInMonth
+                    ? new CalendarCell(null, false)
+                    : new CalendarCell(day, dueDays.Contains(day));
+            });
+        }
+    }
+
+    protected override async Task OnInitializedAsync() => _snapshot = await Store.GetSnapshotAsync();
+
+    private async Task ToggleMethodAsync(PaymentMethod? method)
+    {
+        if (method is null) return;
+        await Store.SetMethodActiveAsync(method.Id, !method.IsActive);
+        _snapshot = await Store.GetSnapshotAsync();
+    }
+
+    private PaymentMethod? FindMethod(string provider) =>
+        _snapshot?.Methods.FirstOrDefault(m => m.Provider == provider);
+
+    private void ChangeMonth(int delta)
+    {
+        _visibleMonth = _visibleMonth.AddMonths(delta);
+        _selectedDay = 1;
+    }
+
+    private void SelectDay(int day) => _selectedDay = day;
+    private static string GetInitial(string value) => string.IsNullOrWhiteSpace(value) ? "A" : value[..1].ToUpperInvariant();
+    private sealed record CalendarCell(int? Day, bool HasPayment);
+}
