@@ -142,7 +142,7 @@ dotnet watch --project AutoPay/AutoPay.csproj
 
 Detén el servidor con Ctrl+C.
 
-## Funcionalidades incluidas
+## Interfaces por categoría\n\nEl resumen general (`/`) muestra la vista **Todas**. Cada categoría cuenta con una pantalla independiente, con su propio encabezado, indicadores, gráfica, registro de pagos y acceso directo a la creación de compromisos:\n\n| Interfaz | Ruta |\n|---|---|\n| Todas | `/` |\n| Nómina | `/categorias/nomina` |\n| Herramientas | `/categorias/herramientas` |\n| Software | `/categorias/software` |\n| Promoción | `/categorias/promocion` |\n| Renta | `/categorias/renta` |\n| Aprendizaje | `/categorias/aprendizaje` |\n\nLa navegación conserva claves internas estables (`Salary`, `Tools`, `Software`, `Promotion`, `Rent`, `Learning`) para no romper los datos guardados. Los nombres, estados, frecuencias, mensajes y fechas se presentan en español de México (`es-MX`).\n\n## Funcionalidades incluidas
 
 - **Dashboard:** balance, beneficio mensual, pagos mensuales, calendario interactivo, filtros por categoría, selección de plan, proveedores y próximos pagos.
 - **Payments:** crear pagos programados, buscar, filtrar, marcar como pagados o cancelar.
