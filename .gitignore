@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+AutoPay/App_Data/
