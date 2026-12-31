@@ -168,7 +168,7 @@ public sealed class PaymentStore
 
         data.Payments.Add(new ScheduledPayment
         {
-            Name = "Operations payroll",
+            Name = "Nómina de operaciones",
             Category = "Salary",
             Amount = 18500m,
             DueDate = DateTime.Today.AddDays(2),
@@ -194,18 +194,18 @@ public sealed class PaymentStore
         {
             Payments =
             [
-                new() { Name = "Operations payroll", Category = "Salary", Amount = 18500m, DueDate = today.AddDays(2), Frequency = "Monthly", Method = "Wise", Customer = "Northstar Studio" },
-                new() { Name = "Contractor payroll", Category = "Salary", Amount = 6200m, DueDate = today.AddDays(16), Frequency = "Monthly", Method = "Bank transfer", Customer = "Northstar Studio" },
-                new() { Name = "Cloud infrastructure", Category = "Tools", Amount = 215m, DueDate = today.AddDays(5), Frequency = "Monthly", Method = "Visa •• 4242", Customer = "Northstar Studio" },
-                new() { Name = "Analytics platform", Category = "Tools", Amount = 120m, DueDate = today.AddDays(12), Frequency = "Monthly", Method = "Wise", Customer = "Northstar Studio" },
-                new() { Name = "Workspace software", Category = "Software", Amount = 75m, DueDate = today.AddDays(3), Frequency = "Monthly", Method = "Wise", Customer = "Northstar Studio" },
-                new() { Name = "Design suite", Category = "Software", Amount = 42m, DueDate = today.AddDays(18), Frequency = "Monthly", Method = "Visa •• 4242", Customer = "Northstar Studio" },
-                new() { Name = "Growth campaign", Category = "Promotion", Amount = 480m, DueDate = today.AddDays(10), Frequency = "Quarterly", Method = "Wise", Customer = "Northstar Studio" },
-                new() { Name = "Paid media budget", Category = "Promotion", Amount = 360m, DueDate = today.AddDays(24), Frequency = "Monthly", Method = "Visa •• 4242", Customer = "Northstar Studio" },
-                new() { Name = "Office lease", Category = "Rent", Amount = 1250m, DueDate = today.AddDays(15), Frequency = "Monthly", Method = "Bank transfer", Customer = "Northstar Studio" },
-                new() { Name = "Equipment storage", Category = "Rent", Amount = 180m, DueDate = today.AddDays(20), Frequency = "Monthly", Method = "Bank transfer", Customer = "Northstar Studio" },
-                new() { Name = "Design resources", Category = "Learning", Amount = 39m, DueDate = today.AddDays(21), Frequency = "Monthly", Method = "Visa •• 4242", Customer = "Northstar Studio" },
-                new() { Name = "Product leadership course", Category = "Learning", Amount = 129m, DueDate = today.AddDays(27), Frequency = "Quarterly", Method = "Wise", Customer = "Northstar Studio" }
+                new() { Name = "Nómina de operaciones", Category = "Salary", Amount = 18500m, DueDate = today.AddDays(2), Frequency = "Monthly", Method = "Wise", Customer = "Northstar Studio" },
+                new() { Name = "Nómina de contratistas", Category = "Salary", Amount = 6200m, DueDate = today.AddDays(16), Frequency = "Monthly", Method = "Bank transfer", Customer = "Northstar Studio" },
+                new() { Name = "Infraestructura en la nube", Category = "Tools", Amount = 215m, DueDate = today.AddDays(5), Frequency = "Monthly", Method = "Visa •• 4242", Customer = "Northstar Studio" },
+                new() { Name = "Plataforma de analítica", Category = "Tools", Amount = 120m, DueDate = today.AddDays(12), Frequency = "Monthly", Method = "Wise", Customer = "Northstar Studio" },
+                new() { Name = "Software de trabajo", Category = "Software", Amount = 75m, DueDate = today.AddDays(3), Frequency = "Monthly", Method = "Wise", Customer = "Northstar Studio" },
+                new() { Name = "Suite de diseño", Category = "Software", Amount = 42m, DueDate = today.AddDays(18), Frequency = "Monthly", Method = "Visa •• 4242", Customer = "Northstar Studio" },
+                new() { Name = "Campaña de crecimiento", Category = "Promotion", Amount = 480m, DueDate = today.AddDays(10), Frequency = "Quarterly", Method = "Wise", Customer = "Northstar Studio" },
+                new() { Name = "Presupuesto de publicidad", Category = "Promotion", Amount = 360m, DueDate = today.AddDays(24), Frequency = "Monthly", Method = "Visa •• 4242", Customer = "Northstar Studio" },
+                new() { Name = "Renta de oficina", Category = "Rent", Amount = 1250m, DueDate = today.AddDays(15), Frequency = "Monthly", Method = "Bank transfer", Customer = "Northstar Studio" },
+                new() { Name = "Almacenamiento de equipo", Category = "Rent", Amount = 180m, DueDate = today.AddDays(20), Frequency = "Monthly", Method = "Bank transfer", Customer = "Northstar Studio" },
+                new() { Name = "Recursos de diseño", Category = "Learning", Amount = 39m, DueDate = today.AddDays(21), Frequency = "Monthly", Method = "Visa •• 4242", Customer = "Northstar Studio" },
+                new() { Name = "Curso de liderazgo de producto", Category = "Learning", Amount = 129m, DueDate = today.AddDays(27), Frequency = "Quarterly", Method = "Wise", Customer = "Northstar Studio" }
             ],
             Methods =
             [
@@ -215,11 +215,11 @@ public sealed class PaymentStore
             ],
             Transactions =
             [
-                new() { Name = "Workspace software", Reference = "AP-92A13F0C", Amount = 75m, Date = today.AddDays(-1), Status = "Completed", Method = "Wise" },
-                new() { Name = "Cloud infrastructure", Reference = "AP-61C9B21D", Amount = 215m, Date = today.AddDays(-2), Status = "Completed", Method = "Visa •• 4242" },
-                new() { Name = "Product design team", Reference = "AP-44D8E10B", Amount = 890m, Date = today.AddDays(-4), Status = "Completed", Method = "Wise" },
-                new() { Name = "Analytics platform", Reference = "AP-710F2A90", Amount = 120m, Date = today.AddDays(-6), Status = "Pending", Method = "Visa •• 4242" },
-                new() { Name = "Domain renewal", Reference = "AP-15C0D8A2", Amount = 24m, Date = today.AddDays(-9), Status = "Completed", Method = "Bank transfer" }
+                new() { Name = "Software de trabajo", Reference = "AP-92A13F0C", Amount = 75m, Date = today.AddDays(-1), Status = "Completed", Method = "Wise" },
+                new() { Name = "Infraestructura en la nube", Reference = "AP-61C9B21D", Amount = 215m, Date = today.AddDays(-2), Status = "Completed", Method = "Visa •• 4242" },
+                new() { Name = "Equipo de diseño de producto", Reference = "AP-44D8E10B", Amount = 890m, Date = today.AddDays(-4), Status = "Completed", Method = "Wise" },
+                new() { Name = "Plataforma de analítica", Reference = "AP-710F2A90", Amount = 120m, Date = today.AddDays(-6), Status = "Pending", Method = "Visa •• 4242" },
+                new() { Name = "Renovación de dominio", Reference = "AP-15C0D8A2", Amount = 24m, Date = today.AddDays(-9), Status = "Completed", Method = "Bank transfer" }
             ],
             Customers =
             [
