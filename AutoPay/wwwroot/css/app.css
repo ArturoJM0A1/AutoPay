@@ -782,3 +782,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     .category-ledger-footer { align-items: flex-start; flex-direction: column; }
     .category-page-bottomline { flex-direction: column; }
 }
+
+/* Estado activo de la navegación de categorías en la vista general */
+.category-filters a.filter-chip.active { border-color: var(--cream); background: var(--cream); color: #282621; }
