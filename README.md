@@ -5,18 +5,21 @@ Blazor payment-operations workspace based on the supplied glassmorphism dashboar
 ## Stack
 
 - ASP.NET Core Blazor Web App
-- .NET 10 LTS
+- .NET 11 STS
 - Interactive Server rendering
 - File-backed JSON persistence (no database or third-party NuGet dependencies)
 
 ## Run locally
 
-Install the .NET 10 SDK, then:
+Install the .NET 11 SDK and ASP.NET Core 11 runtime, then:
 
 ```bash
+dotnet --list-runtimes
 dotnet restore AutoPay/AutoPay.csproj
 dotnet run --project AutoPay/AutoPay.csproj
 ```
+
+For a framework-dependent ASP.NET Core app, the runtime list should include both `Microsoft.NETCore.App 11.0.x` and `Microsoft.AspNetCore.App 11.0.x`.
 
 Open the HTTPS or HTTP URL printed by the application.
 
@@ -54,4 +57,4 @@ AutoPay/
 
 ## CI
 
-GitHub Actions restores and builds the .NET 10 project on pushes and pull requests to `main`.
+GitHub Actions restores and builds the .NET 11 project on pushes and pull requests to `main`.
