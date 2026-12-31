@@ -1,54 +1,65 @@
 @page "/settings"
+@page "/configuracion"
 @inject PaymentStore Store
 
-<PageTitle>Settings · AutoPay</PageTitle>
+<PageTitle>Configuración · AutoPay</PageTitle>
 
 @if (_settings is null)
 {
-    <div class="loading-state"><span class="loader"></span> Loading workspace settings…</div>
+    <div class="loading-state"><span class="loader"></span> Cargando configuración…</div>
 }
 else
 {
     <div class="page-wrap settings-wrap">
         <section class="page-heading-row">
-            <div><div class="eyebrow"><span class="eyebrow-line"></span> WORKSPACE CONFIGURATION</div><h1>Settings</h1><p>Set the defaults for your payment workspace.</p></div>
-            <span class="saved-indicator"><i></i> Local settings</span>
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> PREFERENCIAS DEL ESPACIO</div><h1>Configuración</h1><p>Define los valores y controles predeterminados de AutoPay.</p></div>
+            <span class="saved-indicator"><i></i> Configuración local</span>
         </section>
 
         <div class="settings-layout">
-            <nav class="settings-nav"><a class="active" href="#workspace">Workspace</a><a href="#notifications">Notifications</a><a href="#approvals">Approvals</a><a href="#providers">Providers</a></nav>
+            <nav class="settings-nav">
+                <a class="active" href="#workspace">Espacio</a>
+                <a href="#notifications">Notificaciones</a>
+                <a href="#approvals">Aprobaciones</a>
+                <a href="#providers">Proveedores</a>
+            </nav>
             <div class="settings-content">
                 <section class="settings-section glass-panel" id="workspace">
-                    <div class="settings-section-heading"><div><span class="micro-label">GENERAL</span><h2>Workspace details</h2><p>Identity and default billing preferences.</p></div><span class="settings-icon">⌘</span></div>
+                    <div class="settings-section-heading"><div><span class="micro-label">GENERAL</span><h2>Datos del espacio</h2><p>Identidad y preferencias de facturación.</p></div><span class="settings-icon">⌘</span></div>
                     <EditForm Model="_settings" OnValidSubmit="SaveAsync">
                         <DataAnnotationsValidator />
                         <div class="form-grid settings-form-grid">
-                            <label class="field"><span>Workspace name</span><InputText @bind-Value="_settings.WorkspaceName" /></label>
-                            <label class="field"><span>Billing email</span><InputText @bind-Value="_settings.BillingEmail" /></label>
-                            <label class="field"><span>Default currency</span><InputSelect @bind-Value="_settings.Currency"><option>USD</option><option>MXN</option><option>EUR</option><option>GBP</option></InputSelect></label>
+                            <label class="field"><span>Nombre del espacio</span><InputText @bind-Value="_settings.WorkspaceName" /></label>
+                            <label class="field"><span>Correo de facturación</span><InputText @bind-Value="_settings.BillingEmail" /></label>
+                            <label class="field"><span>Divisa predeterminada</span><InputSelect @bind-Value="_settings.Currency"><option>USD</option><option>MXN</option><option>EUR</option><option>GBP</option></InputSelect></label>
                         </div>
                         <div class="form-errors"><ValidationSummary /></div>
                         <div class="settings-divider"></div>
-                        <div class="settings-section-heading compact" id="notifications"><div><span class="micro-label">COMMUNICATION</span><h2>Notifications</h2><p>Choose which workspace updates you receive.</p></div></div>
-                        <div class="setting-row"><div><strong>Email notifications</strong><small>Receive important payment and account updates.</small></div><label class="switch"><InputCheckbox @bind-Value="_settings.EmailNotifications" /><span></span></label></div>
-                        <div class="setting-row"><div><strong>Weekly summary</strong><small>A digest of upcoming schedules and recent activity.</small></div><label class="switch"><InputCheckbox @bind-Value="_settings.WeeklySummary" /><span></span></label></div>
+                        <div class="settings-section-heading compact" id="notifications"><div><span class="micro-label">COMUNICACIÓN</span><h2>Notificaciones</h2><p>Elige qué actualizaciones quieres recibir.</p></div></div>
+                        <div class="setting-row"><div><strong>Notificaciones por correo</strong><small>Recibe avisos importantes sobre pagos y cuentas.</small></div><label class="switch"><InputCheckbox @bind-Value="_settings.EmailNotifications" /><span></span></label></div>
+                        <div class="setting-row"><div><strong>Resumen semanal</strong><small>Informe de próximos pagos y actividad reciente.</small></div><label class="switch"><InputCheckbox @bind-Value="_settings.WeeklySummary" /><span></span></label></div>
                         <div class="settings-divider"></div>
-                        <div class="settings-section-heading compact" id="approvals"><div><span class="micro-label">PAYMENT SAFEGUARDS</span><h2>Approval policy</h2><p>Require a review before a schedule is marked ready.</p></div></div>
-                        <div class="setting-row"><div><strong>Require manual approval</strong><small>Enabling this adds a review step to new schedules.</small></div><label class="switch"><InputCheckbox @bind-Value="_settings.RequireApproval" /><span></span></label></div>
-                        <div class="settings-actions"><span class="muted-note">@_saveMessage</span><button class="button button-primary" type="submit">Save changes <span>→</span></button></div>
+                        <div class="settings-section-heading compact" id="approvals"><div><span class="micro-label">PROTECCIÓN DE PAGOS</span><h2>Política de aprobación</h2><p>Define si los nuevos compromisos necesitan revisión manual.</p></div></div>
+                        <div class="setting-row"><div><strong>Exigir aprobación manual</strong><small>Agrega una revisión antes de preparar un nuevo compromiso.</small></div><label class="switch"><InputCheckbox @bind-Value="_settings.RequireApproval" /><span></span></label></div>
+                        <div class="settings-actions"><span class="muted-note">@_saveMessage</span><button class="button button-primary" type="submit">Guardar cambios <span>→</span></button></div>
                     </EditForm>
                 </section>
 
                 <section class="settings-section glass-panel provider-settings" id="providers">
-                    <div class="settings-section-heading"><div><span class="micro-label">CONNECTED SERVICES</span><h2>Payment providers</h2><p>Demo connection records for this workspace.</p></div><span class="settings-icon">⌁</span></div>
+                    <div class="settings-section-heading"><div><span class="micro-label">SERVICIOS REGISTRADOS</span><h2>Proveedores de pago</h2><p>Registros de conexión de demostración para este espacio.</p></div><span class="settings-icon">⌁</span></div>
                     @if (_snapshot is not null)
                     {
                         @foreach (var method in _snapshot.Methods)
                         {
-                            <div class="provider-setting-row"><div class="provider-mini-logo">@method.Provider[..1]</div><div class="provider-setting-copy"><strong>@method.Provider</strong><small>@method.Detail</small></div><span class="provider-state @(method.IsActive ? "is-on" : "is-off")">@(method.IsActive ? "Connected" : "Paused")</span><button class="text-action" type="button" @onclick="() => ToggleMethodAsync(method.Id, method.IsActive)">@(method.IsActive ? "Disable" : "Enable")</button></div>
+                            <div class="provider-setting-row">
+                                <div class="provider-mini-logo">@method.Provider[..1]</div>
+                                <div class="provider-setting-copy"><strong>@DisplayText.Method(method.Provider)</strong><small>@MethodDetail(method.Detail)</small></div>
+                                <span class="provider-state @(method.IsActive ? "is-on" : "is-off")">@(method.IsActive ? "Activo" : "En pausa")</span>
+                                <button class="text-action" type="button" @onclick="() => ToggleMethodAsync(method.Id, method.IsActive)">@(method.IsActive ? "Deshabilitar" : "Habilitar")</button>
+                            </div>
                         }
                     }
-                    <div class="integration-note"><span>ⓘ</span><p>These are local provider records only. Live authorization, webhooks and money movement require a separately configured payment integration.</p></div>
+                    <div class="integration-note"><span>ⓘ</span><p>Estos son registros locales. La autorización real, los webhooks y los movimientos de dinero requieren una integración independiente con el proveedor de pagos.</p></div>
                 </section>
             </div>
         </div>
@@ -58,7 +69,7 @@ else
 @code {
     private WorkspaceSettings? _settings;
     private AppSnapshot? _snapshot;
-    private string _saveMessage = "Changes stay in this demo workspace.";
+    private string _saveMessage = "Los cambios se guardan en este espacio.";
 
     protected override async Task OnInitializedAsync()
     {
@@ -70,7 +81,7 @@ else
     {
         if (_settings is null) return;
         await Store.SaveSettingsAsync(_settings);
-        _saveMessage = "Settings saved.";
+        _saveMessage = "Configuración guardada correctamente.";
         _snapshot = await Store.GetSnapshotAsync();
     }
 
@@ -79,4 +90,12 @@ else
         await Store.SetMethodActiveAsync(id, !active);
         _snapshot = await Store.GetSnapshotAsync();
     }
+
+    private static string MethodDetail(string detail) => detail switch
+    {
+        "Business account · USD" => "Cuenta empresarial · USD",
+        "Cloud subscription" => "Suscripción de almacenamiento",
+        "Corporate card" => "Tarjeta corporativa",
+        _ => detail
+    };
 }
