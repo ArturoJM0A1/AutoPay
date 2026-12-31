@@ -1,289 +1,162 @@
 @page "/"
 @inject PaymentStore Store
 
-<PageTitle>Dashboard · AutoPay</PageTitle>
+<PageTitle>Resumen general · AutoPay</PageTitle>
 
 @if (_snapshot is null)
 {
-    <div class="loading-state"><span class="loader"></span> Preparing your workspace…</div>
+    <div class="loading-state"><span class="loader"></span> Preparando tu espacio de trabajo…</div>
 }
 else
 {
     <div class="dashboard-page">
         <section class="dashboard-heading">
             <div class="heading-copy">
-                <div class="eyebrow"><span class="eyebrow-line"></span> PAYMENT OPERATIONS / OVERVIEW</div>
-                <h1>Automatic<br />payment control</h1>
-                <p class="heading-subtitle">A clearer view of every recurring commitment.</p>
+                <div class="eyebrow"><span class="eyebrow-line"></span> CENTRO DE CONTROL / FINANZAS</div>
+                <h1>Todo en orden.<br />Todo bajo control.</h1>
+                <p class="heading-subtitle">Una visión completa de los compromisos de tu operación.</p>
             </div>
             <div class="health-widget">
-                <div class="health-ring"><div><strong>@_snapshot.Metrics.HealthyDays</strong><small>days</small></div></div>
-                <div class="health-copy"><span class="micro-label">SYSTEM HEALTH</span><strong>All systems steady</strong><small>Workspace status overview</small></div>
+                <div class="health-ring"><div><strong>@_snapshot.Metrics.HealthyDays</strong><small>días</small></div></div>
+                <div class="health-copy"><span class="micro-label">ESTADO DEL SISTEMA</span><strong>Operación estable</strong><small>Tu espacio está actualizado</small></div>
             </div>
             <div class="metric-strip">
                 <div class="metric-block">
-                    <span class="micro-label">TOTAL BALANCE</span>
+                    <span class="micro-label">BALANCE TOTAL</span>
                     <strong>$@_snapshot.Metrics.TotalBalance.ToString("N0")</strong>
-                    <small><span class="trend-up">↗ 8.4%</span> vs last month</small>
+                    <small><span class="trend-up">↗ 8.4%</span> frente al mes anterior</small>
                 </div>
                 <div class="metric-block">
-                    <span class="micro-label">MONTHLY PROFIT</span>
+                    <span class="micro-label">BENEFICIO MENSUAL</span>
                     <strong>$@_snapshot.Metrics.MonthlyProfit.ToString("N0")</strong>
-                    <small><span class="trend-up">↗ 4.2%</span> net growth</small>
+                    <small><span class="trend-up">↗ 4.2%</span> crecimiento neto</small>
                 </div>
                 <div class="metric-block">
-                    <span class="micro-label">MONTHLY PAYMENTS</span>
+                    <span class="micro-label">PAGOS DEL MES</span>
                     <strong>$@_snapshot.Metrics.MonthlyPayments.ToString("N0")</strong>
-                    <small>Across all providers</small>
+                    <small>En todos los proveedores</small>
                 </div>
             </div>
         </section>
 
         <section class="toolbar-row category-toolbar">
             <div class="category-toolbar-copy">
-                <span class="micro-label">EXPLORE YOUR WORKSPACE</span>
-                <strong>Payment categories</strong>
+                <span class="micro-label">NAVEGA POR TU OPERACIÓN</span>
+                <strong>Áreas de pago</strong>
             </div>
-            <div class="category-filters" aria-label="Open a payment category">
-                @foreach (var category in Categories)
+            <nav class="category-filters" aria-label="Categorías de pago">
+                <NavLink href="/" Match="NavLinkMatch.All" class="filter-chip">Todas</NavLink>
+                @foreach (var category in CategoryCatalog.All)
                 {
-                    <button type="button"
-                            class="filter-chip @(_activeCategory == category.Name ? "selected" : "")"
-                            aria-pressed="@(_activeCategory == category.Name)"
-                            @onclick="() => SelectCategory(category.Name)">
-                        @category.Name
-                    </button>
+                    <NavLink href="@($"/categorias/{category.Slug}")" class="filter-chip">@category.Name</NavLink>
                 }
-            </div>
+            </nav>
             <div class="toolbar-actions">
-                <span class="data-label"><span></span> WORKSPACE DATA</span>
-                <a class="round-action" href="/payments" title="Create payment">＋</a>
+                <span class="data-label"><span></span> DATOS DEL ESPACIO</span>
+                <a class="round-action" href="/pagos?crear=true" title="Crear un pago">＋</a>
             </div>
         </section>
 
         <section class="dashboard-grid">
-            <div class="category-workspace glass-panel">
-                <div class="category-workspace-heading @ActiveCategory.Theme">
-                    <div class="category-heading-main">
-                        <div class="category-emblem">@ActiveCategory.Icon</div>
-                        <div class="category-heading-copy">
-                            <span class="micro-label">@ActiveCategory.Kicker</span>
-                            <h2>@ActiveCategory.Title</h2>
-                            <p>@ActiveCategory.Description</p>
-                            <div class="category-heading-meta">
-                                <span class="category-meta-pill">@ActiveCategory.Name</span>
-                                <span>@CategoryPayments.Count() records</span>
-                                <span class="category-meta-dot"></span>
-                                <span>@CategoryScheduledCount scheduled</span>
-                            </div>
-                        </div>
+            <div class="all-workspace glass-panel">
+                <div class="all-hero">
+                    <div class="all-hero-copy">
+                        <span class="micro-label">VISTA CONSOLIDADA</span>
+                        <h2>Tu mapa financiero</h2>
+                        <p>Seis áreas especializadas. Una sola perspectiva para decidir mejor.</p>
                     </div>
-                    <div class="category-total-card">
-                        <span class="micro-label">UPCOMING COMMITMENT</span>
-                        <strong>$@CategoryScheduledTotal.ToString("N0")</strong>
-                        <small>@CategoryScheduledCount active schedules</small>
-                        <div class="category-total-glow"></div>
+                    <div class="all-hero-ornament"><span>◈</span><i></i><i></i><i></i></div>
+                    <div class="all-hero-total">
+                        <span class="micro-label">COMPROMISOS PROGRAMADOS</span>
+                        <strong>$@ScheduledTotal.ToString("N0")</strong>
+                        <small>@ScheduledCount pagos por atender</small>
                     </div>
                 </div>
 
-                @if (_activeCategory == "All")
-                {
-                    <div class="category-metric-row">
-                        <div class="category-metric">
-                            <span class="micro-label">SCHEDULED VALUE</span>
-                            <strong>$@AllScheduledTotal.ToString("N0")</strong>
-                            <small>Across every category</small>
-                        </div>
-                        <div class="category-metric">
-                            <span class="micro-label">ACTIVE SCHEDULES</span>
-                            <strong>@AllScheduledCount.ToString("00")</strong>
-                            <small>Awaiting their due date</small>
-                        </div>
-                        <div class="category-metric">
-                            <span class="micro-label">COMPLETED VALUE</span>
-                            <strong>$@AllPaidTotal.ToString("N0")</strong>
-                            <small>@AllPaidCount completed records</small>
-                        </div>
+                <div class="all-summary-grid">
+                    <div class="all-summary-item">
+                        <span class="micro-label">PAGOS REGISTRADOS</span>
+                        <strong>@_snapshot.Payments.Count.ToString("00")</strong>
+                        <small>En todas las categorías</small>
                     </div>
+                    <div class="all-summary-item">
+                        <span class="micro-label">PAGOS COMPLETADOS</span>
+                        <strong>@PaidCount.ToString("00")</strong>
+                        <small>$@PaidTotal.ToString("N0") registrados</small>
+                    </div>
+                    <div class="all-summary-item">
+                        <span class="micro-label">PROVEEDORES ACTIVOS</span>
+                        <strong>@_snapshot.Methods.Count(m => m.IsActive).ToString("00")</strong>
+                        <small>Medios habilitados</small>
+                    </div>
+                </div>
 
-                    <div class="category-section-heading">
+                <div class="category-section-heading">
+                    <div>
+                        <span class="micro-label">ESPACIOS ESPECIALIZADOS</span>
+                        <h3>Elige un área para entrar</h3>
+                        <p>Cada categoría tiene su propio tablero, indicadores y registro.</p>
+                    </div>
+                    <span class="section-counter">06 ÁREAS</span>
+                </div>
+
+                <div class="category-tile-grid">
+                    @foreach (var category in CategoryCatalog.All)
+                    {
+                        var stats = GetCategoryStats(category.Key);
+                        <a class="category-tile @category.Theme" href="@($"/categorias/{category.Slug}")">
+                            <div class="category-tile-top">
+                                <span class="category-tile-icon">@category.Icon</span>
+                                <span class="category-tile-arrow">↗</span>
+                            </div>
+                            <div class="category-tile-copy">
+                                <strong>@category.Name</strong>
+                                <small>@category.ShortDescription</small>
+                            </div>
+                            <div class="category-tile-value-row">
+                                <strong>$@stats.ScheduledAmount.ToString("N0")</strong>
+                                <span>@stats.ScheduledCount programados</span>
+                            </div>
+                            <div class="category-progress"><span style="@GetShareWidth(stats.SharePercent)"></span></div>
+                            <div class="category-tile-foot">
+                                <span>@(stats.NextDue.HasValue ? "Próximo · " + stats.NextDue.Value.ToString("dd MMM") : "Sin próximos pagos")</span>
+                                <span>@stats.RecordCount registros</span>
+                            </div>
+                        </a>
+                    }
+                </div>
+
+                <div class="category-feed">
+                    <div class="category-section-heading feed-heading">
                         <div>
-                            <span class="micro-label">YOUR FINANCIAL MAP</span>
-                            <h3>Explore by category</h3>
-                            <p>Open a dedicated workspace for each type of expense.</p>
+                            <span class="micro-label">ACTIVIDAD RECIENTE</span>
+                            <h3>Próximos compromisos</h3>
                         </div>
-                        <span class="section-counter">06 CATEGORIES</span>
+                        <a href="/pagos">Administrar pagos <span>↗</span></a>
                     </div>
-
-                    <div class="category-tile-grid">
-                        @foreach (var category in CategoryCards)
-                        {
-                            var stats = GetCategoryStats(category.Name);
-                            <button type="button"
-                                    class="category-tile @category.Theme"
-                                    @onclick="() => SelectCategory(category.Name)"
-                                    aria-label="Open category">
-                                <div class="category-tile-top">
-                                    <span class="category-tile-icon">@category.Icon</span>
-                                    <span class="category-tile-arrow">↗</span>
-                                </div>
-                                <div class="category-tile-copy">
-                                    <strong>@category.Name</strong>
-                                    <small>@category.ShortDescription</small>
-                                </div>
-                                <div class="category-tile-value-row">
-                                    <strong>$@stats.ScheduledAmount.ToString("N0")</strong>
-                                    <span>@stats.ScheduledCount scheduled</span>
-                                </div>
-                                <div class="category-progress"><span style="@GetShareWidth(stats.SharePercent)"></span></div>
-                                <div class="category-tile-foot">
-                                    <span>@(stats.NextDue.HasValue ? "Next · " + stats.NextDue.Value.ToString("MMM dd") : "No upcoming date")</span>
-                                    <span>@stats.RecordCount total</span>
-                                </div>
-                            </button>
-                        }
-                    </div>
-
-                    <div class="category-feed">
-                        <div class="category-section-heading feed-heading">
-                            <div>
-                                <span class="micro-label">WORKSPACE ACTIVITY</span>
-                                <h3>Payment schedule</h3>
+                    @foreach (var payment in UpcomingPayments)
+                    {
+                        <div class="category-payment-row">
+                            <div class="payment-identity">
+                                <span class="category-payment-avatar">@GetInitial(DisplayText.PaymentName(payment.Name))</span>
+                                <span class="category-payment-copy">
+                                    <strong>@DisplayText.PaymentName(payment.Name)</strong>
+                                    <small>@DisplayText.Category(payment.Category) · @DisplayText.Frequency(payment.Frequency)</small>
+                                </span>
                             </div>
-                            <a href="/payments">Manage schedules <span>↗</span></a>
-                        </div>
-                        @foreach (var payment in AllRecentPayments)
-                        {
-                            <div class="category-payment-row">
-                                <div class="payment-identity">
-                                    <span class="category-payment-avatar">@GetInitial(payment.Name)</span>
-                                    <span class="category-payment-copy">
-                                        <strong>@payment.Name</strong>
-                                        <small>@payment.Category · @payment.Frequency</small>
-                                    </span>
-                                </div>
-                                <span class="category-payment-date">@payment.DueDate.ToString("MMM dd, yyyy")</span>
-                                <strong class="category-payment-amount">$@payment.Amount.ToString("N2")</strong>
-                                <span class="status-pill status-@payment.Status.ToLowerInvariant()">@payment.Status</span>
-                                @if (payment.Status == "Scheduled")
-                                {
-                                    <button type="button" class="payment-complete-button" @onclick="() => MarkPaidAsync(payment.Id)">Mark paid</button>
-                                }
-                            </div>
-                        }
-                        @if (!AllRecentPayments.Any())
-                        {
-                            <div class="category-empty-state"><span>◈</span><strong>No payment records yet</strong><small>Create your first schedule to start organizing the workspace.</small></div>
-                        }
-                    </div>
-                }
-                else
-                {
-                    <div class="category-metric-row">
-                        <div class="category-metric">
-                            <span class="micro-label">SCHEDULED VALUE</span>
-                            <strong>$@CategoryScheduledTotal.ToString("N0")</strong>
-                            <small>Upcoming in @ActiveCategory.Name</small>
-                        </div>
-                        <div class="category-metric">
-                            <span class="micro-label">ACTIVE SCHEDULES</span>
-                            <strong>@CategoryScheduledCount.ToString("00")</strong>
-                            <small>Waiting for payment</small>
-                        </div>
-                        <div class="category-metric">
-                            <span class="micro-label">PAID VALUE</span>
-                            <strong>$@CategoryPaidTotal.ToString("N0")</strong>
-                            <small>@CategoryPaidCount completed</small>
-                        </div>
-                    </div>
-
-                    <div class="category-detail-grid">
-                        <section class="category-visual-card @ActiveCategory.Theme">
-                            <div class="category-section-heading">
-                                <div>
-                                    <span class="micro-label">SPENDING PROFILE</span>
-                                    <h3>@ActiveCategory.Name rhythm</h3>
-                                    <p>Compare the size of each recorded commitment.</p>
-                                </div>
-                                <span class="category-visual-mark">@ActiveCategory.Icon</span>
-                            </div>
-                            @if (CategoryPayments.Any())
+                            <span class="category-payment-date">@payment.DueDate.ToString("dd MMM yyyy")</span>
+                            <strong class="category-payment-amount">$@payment.Amount.ToString("N2")</strong>
+                            <span class="status-pill status-@payment.Status.ToLowerInvariant()">@DisplayText.Status(payment.Status)</span>
+                            @if (payment.Status == "Scheduled")
                             {
-                                <div class="category-bars">
-                                    @foreach (var payment in CategoryPayments.OrderBy(p => p.DueDate).Take(6))
-                                    {
-                                        <div class="category-bar-item" title="@payment.Name">
-                                            <span class="category-bar-value">$@payment.Amount.ToString("N0")</span>
-                                            <div class="category-bar-track">
-                                                <span class="category-bar-fill" style="height: @GetBarHeight(payment.Amount)"></span>
-                                            </div>
-                                            <small>@payment.DueDate.ToString("MMM dd")</small>
-                                        </div>
-                                    }
-                                </div>
-                                <div class="category-chart-legend">
-                                    <span><i></i> Payment amount</span>
-                                    <span>Sorted by due date</span>
-                                </div>
+                                <button type="button" class="payment-complete-button" @onclick="() => MarkPaidAsync(payment.Id)">Marcar pagado</button>
                             }
-                            else
-                            {
-                                <div class="category-empty-state chart-empty"><span>@ActiveCategory.Icon</span><strong>No activity to visualize</strong><small>Add a payment in this category to build its spending profile.</small></div>
-                            }
-
-                            <div class="category-insight">
-                                <span class="insight-spark">✦</span>
-                                <div>
-                                    <strong>@CategoryInsightTitle</strong>
-                                    <small>@CategoryInsightText</small>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="category-schedule-card">
-                            <div class="category-section-heading">
-                                <div>
-                                    <span class="micro-label">CATEGORY LEDGER</span>
-                                    <h3>Upcoming activity</h3>
-                                    <p>Every record in this category.</p>
-                                </div>
-                                <a class="subtle-link" href="/payments">View all ↗</a>
-                            </div>
-                            @if (CategoryPayments.Any())
-                            {
-                                @foreach (var payment in CategoryPayments.OrderBy(p => p.DueDate))
-                                {
-                                    <div class="category-ledger-row">
-                                        <div class="ledger-date">
-                                            <strong>@payment.DueDate.ToString("dd")</strong>
-                                            <small>@payment.DueDate.ToString("MMM")</small>
-                                        </div>
-                                        <div class="ledger-description">
-                                            <strong>@payment.Name</strong>
-                                            <small>@payment.Frequency · @payment.Method</small>
-                                            <span class="status-pill status-@payment.Status.ToLowerInvariant()">@payment.Status</span>
-                                        </div>
-                                        <div class="ledger-amount">
-                                            <strong>$@payment.Amount.ToString("N2")</strong>
-                                            @if (payment.Status == "Scheduled")
-                                            {
-                                                <button type="button" @onclick="() => MarkPaidAsync(payment.Id)">Mark paid</button>
-                                            }
-                                        </div>
-                                    </div>
-                                }
-                            }
-                            else
-                            {
-                                <div class="category-empty-state"><span>＋</span><strong>Your @ActiveCategory.Name space is ready</strong><small>Start with a recurring payment and this view will track it here.</small><a class="button button-primary" href="/payments">Create first schedule</a></div>
-                            }
-                        </section>
-                    </div>
-                }
-
-                <div class="category-workspace-footer">
-                    <span><i></i> Values are based on local workspace records</span>
-                    <a href="/payments">Open payment management <span>→</span></a>
+                        </div>
+                    }
+                    @if (!UpcomingPayments.Any())
+                    {
+                        <div class="category-empty-state"><span>◈</span><strong>Aún no hay pagos registrados</strong><small>Crea tu primer compromiso para comenzar a organizar tu operación.</small></div>
+                    }
                 </div>
             </div>
 
@@ -291,145 +164,102 @@ else
                 <div class="side-card provider-summary">
                     <div class="provider-card-top">
                         <div class="provider-icon icon-wise">W</div>
-                        <div class="provider-title"><strong>Wise Business</strong><small>Primary payment route</small></div>
+                        <div class="provider-title"><strong>Wise Business</strong><small>Medio principal de pago</small></div>
                         <span class="connected-indicator"></span>
                     </div>
-                    <span class="micro-label">AVAILABLE BALANCE</span>
+                    <span class="micro-label">BALANCE DISPONIBLE</span>
                     <div class="provider-amount">$@_snapshot.Metrics.TotalBalance.ToString("N0")</div>
-                    <div class="provider-bottom"><span class="connected-label"><i></i> Demo account</span><a href="/settings">Manage ↗</a></div>
+                    <div class="provider-bottom"><span class="connected-label"><i></i> Cuenta de demostración</span><a href="/configuracion">Administrar ↗</a></div>
                 </div>
 
                 <div class="side-card provider-featured">
                     <div class="provider-card-top">
                         <div class="provider-icon icon-dropbox">⌘</div>
-                        <div class="provider-title"><strong>Dropbox Storage</strong><small>Provider status</small></div>
-                        <button type="button" class="icon-edit" @onclick="ToggleDropboxAsync" aria-label="Toggle Dropbox method">↗</button>
+                        <div class="provider-title"><strong>Almacenamiento Dropbox</strong><small>Estado del proveedor</small></div>
+                        <span class="connected-indicator"></span>
                     </div>
-                    <span class="micro-label">CONNECTION</span>
-                    <div class="provider-connection-state">@DropboxMethodStatus</div>
-                    <div class="provider-bottom"><span class="due-date-label">Workspace integration</span><a href="/settings">Configure ↗</a></div>
+                    <span class="micro-label">CONEXIÓN LOCAL</span>
+                    <div class="provider-connection-state">@DropboxStatus</div>
+                    <div class="provider-bottom"><span class="due-date-label">Registro de demostración</span><a href="/configuracion">Configurar ↗</a></div>
                 </div>
 
                 <div class="side-card upcoming-card">
                     <div class="upcoming-heading">
-                        <div><span class="micro-label">QUICK VIEW</span><strong>@(_activeCategory == "All" ? "Next payments" : ActiveCategory.Name + " payments")</strong></div>
-                        <a href="/payments">View all ↗</a>
+                        <div><span class="micro-label">VISTA RÁPIDA</span><strong>Distribución programada</strong></div>
+                        <a href="/pagos">Ver todo ↗</a>
                     </div>
-                    @foreach (var payment in SidebarPayments)
+                    @foreach (var item in CategoryHighlights)
                     {
-                        <div class="upcoming-row">
-                            <div class="upcoming-symbol">@GetInitial(payment.Name)</div>
-                            <div class="upcoming-copy"><strong>@payment.Name</strong><small>@payment.DueDate.ToString("MMM dd") · @payment.Category</small></div>
-                            <b>$@payment.Amount.ToString("N0")</b>
-                        </div>
-                    }
-                    @if (!SidebarPayments.Any())
-                    {
-                        <p class="muted-note">No upcoming payments in this view.</p>
+                        <a class="mini-category-row" href="@($"/categorias/{item.Category.Slug}")">
+                            <span class="mini-category-icon @item.Category.Theme">@item.Category.Icon</span>
+                            <span class="mini-category-copy"><strong>@item.Category.Name</strong><small>@item.Count pagos</small></span>
+                            <b>$@item.Amount.ToString("N0")</b>
+                        </a>
                     }
                 </div>
 
                 <div class="side-card category-side-note">
-                    <span class="micro-label">WORKSPACE NOTE</span>
+                    <span class="micro-label">NOTA DEL ESPACIO</span>
                     <div class="side-note-icon">✦</div>
-                    <strong>Stay ahead of every due date.</strong>
-                    <p>Keep recurring commitments visible and your payment schedule organized.</p>
-                    <a href="/payments">Review schedule <span>→</span></a>
+                    <strong>Anticípate a cada fecha.</strong>
+                    <p>Revisa tus compromisos antes de que llegue el vencimiento y conserva el control de tu flujo.</p>
+                    <a href="/pagos">Revisar calendario <span>→</span></a>
                 </div>
             </aside>
         </section>
 
         <section class="dashboard-bottomline">
-            <div><span class="bottomline-dot"></span> Your payment workspace is ready.</div>
-            <a href="/payments">Review all scheduled payments <span>→</span></a>
+            <div><span class="bottomline-dot"></span> Tu espacio financiero está actualizado.</div>
+            <a href="/pagos">Revisar todos los pagos <span>→</span></a>
         </section>
     </div>
 }
 
 @code {
-    private static readonly CategoryInfo[] Categories =
-    [
-        new("All", "WORKSPACE OVERVIEW", "Every payment. One clear picture.", "A complete view of your recurring commitments.", "◈", "category-all", "All categories"),
-        new("Salary", "PEOPLE & PAYROLL", "Compensation, handled with clarity.", "Keep team payroll and contractor commitments organized in one focused space.", "↗", "category-salary", "Team and contractor payroll."),
-        new("Tools", "OPERATIONS TOOLKIT", "The tools that keep work moving.", "Track infrastructure, platforms and essential services that support daily operations.", "⌘", "category-tools", "Infrastructure and essential services."),
-        new("Software", "SOFTWARE STACK", "Your digital workspace, accounted for.", "Keep subscriptions, creative tools and business software visible before renewal.", "◉", "category-software", "Apps, licenses and subscriptions."),
-        new("Promotion", "GROWTH & CAMPAIGNS", "Give every campaign a clear budget.", "Organize marketing commitments and promotional spend without losing the bigger picture.", "✳", "category-promotion", "Marketing and audience growth."),
-        new("Rent", "SPACE & FACILITIES", "A dependable home for your operation.", "Keep leases, offices and recurring facility costs planned and easy to review.", "⌂", "category-rent", "Workspace leases and property costs."),
-        new("Learning", "SKILLS & DEVELOPMENT", "Invest in the next level of your team.", "See courses, training resources and professional development in one place.", "✦", "category-learning", "Courses and team development.")
-    ];
-
     private AppSnapshot? _snapshot;
-    private string _activeCategory = "All";
 
-    private CategoryInfo ActiveCategory => Categories.First(c => c.Name == _activeCategory);
-    private IEnumerable<CategoryInfo> CategoryCards => Categories.Where(c => c.Name != "All");
+    private IEnumerable<ScheduledPayment> ScheduledPayments =>
+        (_snapshot?.Payments ?? []).Where(p => p.Status == "Scheduled");
 
-    private IEnumerable<ScheduledPayment> CategoryPayments =>
-        (_snapshot?.Payments ?? []).Where(p => _activeCategory == "All" || p.Category.Equals(_activeCategory, StringComparison.OrdinalIgnoreCase));
+    private IEnumerable<ScheduledPayment> UpcomingPayments =>
+        ScheduledPayments.OrderBy(p => p.DueDate).Take(6);
 
-    private IEnumerable<ScheduledPayment> ScheduledCategoryPayments =>
-        CategoryPayments.Where(p => p.Status == "Scheduled");
+    private decimal ScheduledTotal => ScheduledPayments.Sum(p => p.Amount);
+    private int ScheduledCount => ScheduledPayments.Count();
+    private int PaidCount => (_snapshot?.Payments ?? []).Count(p => p.Status == "Paid");
+    private decimal PaidTotal => (_snapshot?.Payments ?? []).Where(p => p.Status == "Paid").Sum(p => p.Amount);
 
-    private IEnumerable<ScheduledPayment> AllRecentPayments =>
-        (_snapshot?.Payments ?? []).OrderBy(p => p.DueDate).Take(6);
+    private string DropboxStatus =>
+        _snapshot?.Methods.FirstOrDefault(m => m.Provider == "Dropbox Storage")?.IsActive == true
+            ? "Activo"
+            : "Pausado";
 
-    private IEnumerable<ScheduledPayment> SidebarPayments =>
-        ScheduledCategoryPayments.OrderBy(p => p.DueDate).Take(3);
+    private IEnumerable<(CategoryDefinition Category, int Count, decimal Amount)> CategoryHighlights =>
+        CategoryCatalog.All.Select(category =>
+        {
+            var payments = ScheduledPayments.Where(p => p.Category == category.Key).ToList();
+            return (category, payments.Count, payments.Sum(p => p.Amount));
+        }).OrderByDescending(x => x.Item3).Take(4);
 
-    private int CategoryScheduledCount => ScheduledCategoryPayments.Count();
-    private decimal CategoryScheduledTotal => ScheduledCategoryPayments.Sum(p => p.Amount);
-    private int CategoryPaidCount => CategoryPayments.Count(p => p.Status == "Paid");
-    private decimal CategoryPaidTotal => CategoryPayments.Where(p => p.Status == "Paid").Sum(p => p.Amount);
-    private int AllScheduledCount => (_snapshot?.Payments ?? []).Count(p => p.Status == "Scheduled");
-    private decimal AllScheduledTotal => (_snapshot?.Payments ?? []).Where(p => p.Status == "Scheduled").Sum(p => p.Amount);
-    private int AllPaidCount => (_snapshot?.Payments ?? []).Count(p => p.Status == "Paid");
-    private decimal AllPaidTotal => (_snapshot?.Payments ?? []).Where(p => p.Status == "Paid").Sum(p => p.Amount);
-    private string DropboxMethodStatus => _snapshot?.Methods.FirstOrDefault(m => m.Provider == "Dropbox Storage")?.IsActive == true ? "Connected" : "Paused";
-
-    private string CategoryInsightTitle => !CategoryPayments.Any()
-        ? "A fresh category, ready to build."
-        : CategoryScheduledCount == 0
-            ? "Everything in this category is up to date."
-            : "Next due " + ScheduledCategoryPayments.Min(p => p.DueDate).ToString("MMM dd") + ".";
-
-    private string CategoryInsightText => !CategoryPayments.Any()
-        ? "Add the first schedule and your activity will appear here."
-        : CategoryScheduledCount + " upcoming schedule(s), with $" + CategoryScheduledTotal.ToString("N0") + " currently planned.";
-
-    private static string GetInitial(string value) => string.IsNullOrWhiteSpace(value) ? "A" : char.ToUpperInvariant(value[0]).ToString();
-
-    private string GetBarHeight(decimal amount)
-    {
-        var max = CategoryPayments.Select(p => p.Amount).DefaultIfEmpty(1m).Max();
-        return $"{Math.Max(14, (double)(amount / max * 100m)):0.#}%";
-    }
-
-    private string GetShareWidth(double percentage) => "width: " + percentage.ToString("0", CultureInfo.InvariantCulture) + "%";
+    protected override async Task OnInitializedAsync() =>
+        _snapshot = await Store.GetSnapshotAsync();
 
     private CategorySummary GetCategoryStats(string category)
     {
-        var payments = (_snapshot?.Payments ?? []).Where(p => p.Category.Equals(category, StringComparison.OrdinalIgnoreCase)).ToList();
+        var payments = (_snapshot?.Payments ?? [])
+            .Where(p => p.Category.Equals(category, StringComparison.OrdinalIgnoreCase))
+            .ToList();
         var scheduled = payments.Where(p => p.Status == "Scheduled").ToList();
-        var totalScheduled = (_snapshot?.Payments ?? []).Where(p => p.Status == "Scheduled").Sum(p => p.Amount);
         var amount = scheduled.Sum(p => p.Amount);
-        var percent = totalScheduled <= 0m ? 0d : (double)(amount / totalScheduled * 100m);
+        var all = ScheduledTotal;
+        var share = all <= 0m ? 0d : (double)(amount / all * 100m);
 
         return new CategorySummary(
             payments.Count,
             scheduled.Count,
             amount,
             scheduled.OrderBy(p => p.DueDate).Select(p => (DateTime?)p.DueDate).FirstOrDefault(),
-            Math.Clamp(percent, 0d, 100d));
-    }
-
-    protected override async Task OnInitializedAsync() => _snapshot = await Store.GetSnapshotAsync();
-
-    private void SelectCategory(string category)
-    {
-        if (Categories.Any(c => c.Name == category))
-        {
-            _activeCategory = category;
-        }
+            Math.Clamp(share, 0d, 100d));
     }
 
     private async Task MarkPaidAsync(Guid id)
@@ -438,23 +268,11 @@ else
         _snapshot = await Store.GetSnapshotAsync();
     }
 
-    private async Task ToggleDropboxAsync()
-    {
-        var method = _snapshot?.Methods.FirstOrDefault(m => m.Provider == "Dropbox Storage");
-        if (method is null) return;
+    private static string GetShareWidth(double value) =>
+        "width: " + value.ToString("0", CultureInfo.InvariantCulture) + "%";
 
-        await Store.SetMethodActiveAsync(method.Id, !method.IsActive);
-        _snapshot = await Store.GetSnapshotAsync();
-    }
-
-    private sealed record CategoryInfo(
-        string Name,
-        string Kicker,
-        string Title,
-        string Description,
-        string Icon,
-        string Theme,
-        string ShortDescription);
+    private static string GetInitial(string value) =>
+        string.IsNullOrWhiteSpace(value) ? "A" : char.ToUpperInvariant(value[0]).ToString();
 
     private sealed record CategorySummary(
         int RecordCount,
