@@ -785,3 +785,64 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* Estado activo de la navegación de categorías en la vista general */
 .category-filters a.filter-chip.active { border-color: var(--cream); background: var(--cream); color: #282621; }
+
+
+/* Ajuste de enlaces de categoría: NavLink renderiza anclas, no botones */
+.category-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.category-filters .filter-chip {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 34px;
+    padding: 0 15px;
+    margin: 0;
+    line-height: 1;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.category-filters .filter-chip:hover {
+    text-decoration: none;
+}
+
+.category-filters .filter-chip.active {
+    border-color: var(--cream);
+    color: #282621;
+    background: var(--cream);
+}
+
+@media (max-width: 600px) {
+    .category-filters {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 7px;
+        width: 100%;
+        max-width: calc(100vw - 28px);
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 2px 1px 6px;
+        scroll-padding-inline: 1px;
+        scrollbar-width: none;
+    }
+
+    .category-filters .filter-chip {
+        min-height: 32px;
+        padding: 0 13px;
+        font-size: 9px;
+    }
+
+    .category-filters::-webkit-scrollbar {
+        display: none;
+    }
+}
