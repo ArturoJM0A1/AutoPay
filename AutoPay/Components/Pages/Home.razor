@@ -154,7 +154,7 @@ else
                     <div class="provider-card-top">
                         <div class="provider-icon icon-dropbox">⌘</div>
                         <div class="provider-title"><strong>Dropbox Storage</strong><small>Monthly subscription</small></div>
-                        <button type="button" class="icon-edit" @onclick="() => ToggleMethodAsync(FindMethod("Dropbox Storage"))" aria-label="Toggle Dropbox method">↗</button>
+                        <button type="button" class="icon-edit" @onclick="ToggleDropboxAsync" aria-label="Toggle Dropbox method">↗</button>
                     </div>
                     <span class="micro-label">NEXT PAYMENT</span>
                     <div class="provider-amount">$299 <small>.00</small></div>
@@ -242,6 +242,11 @@ else
         if (method is null) return;
         await Store.SetMethodActiveAsync(method.Id, !method.IsActive);
         _snapshot = await Store.GetSnapshotAsync();
+    }
+
+    private async Task ToggleDropboxAsync()
+    {
+        await ToggleMethodAsync(_snapshot?.Methods.FirstOrDefault(m => m.Provider == "Dropbox Storage"));
     }
 
     private PaymentMethod? FindMethod(string provider) =>
