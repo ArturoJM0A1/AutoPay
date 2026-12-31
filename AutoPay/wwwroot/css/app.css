@@ -36,9 +36,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .ambient-two { width: 420px; height: 300px; right: -80px; top: -150px; background: #77746e; }
 .ambient-three { width: 240px; height: 240px; left: 44%; bottom: -150px; background: #5c5c58; }
 .sidebar-rail { flex: 0 0 62px; min-height: calc(100vh - 60px); display: flex; flex-direction: column; align-items: center; position: sticky; top: 30px; height: calc(100vh - 60px); padding: 12px 0 14px; border: 1px solid rgba(255,255,255,.1); border-radius: 28px; background: rgba(226,220,208,.12); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: inset 0 1px 0 rgba(255,255,255,.13); }
-.rail-brand { width: 39px; height: 39px; display: grid; place-items: center; margin: 3px 0 40px; border-radius: 13px; font-family: Manrope,sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -3px; color: white; }
-.rail-brand span { color: #d8d1c4; }
-.rail-nav { display: flex; flex-direction: column; gap: 12px; width: 100%; align-items: center; }
+.rail-nav { display: flex; flex-direction: column; gap: 12px; width: 100%; align-items: center; margin-top: 20px; }
 .rail-link { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 13px; color: #dedbd4; font-size: 21px; transition: background .2s ease,color .2s ease,transform .2s ease; }
 .rail-link:hover { background: rgba(255,255,255,.1); transform: translateY(-1px); }
 .rail-link.active { color: #252320; background: var(--cream); box-shadow: 0 4px 14px rgba(0,0,0,.15); }
@@ -351,7 +349,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 850px) {
     .app-scene { padding: 12px; gap: 10px; }
     .sidebar-rail { flex-basis: 49px; top: 12px; height: calc(100vh - 24px); border-radius: 21px; }
-    .rail-brand { margin-bottom: 25px; font-size: 19px; }
     .rail-link { width: 34px; height: 34px; font-size: 18px; }
     .app-frame { min-height: calc(100vh - 24px); border-radius: 23px; }
     .topbar { gap: 10px; min-height: 68px; padding: 14px 16px 9px; }
