@@ -1,0 +1,315 @@
+@page "/categorias/{Slug}"
+@inject PaymentStore Store
+
+<PageTitle>@(Category?.Name ?? "Categoría") · AutoPay</PageTitle>
+
+@if (_snapshot is null)
+{
+    <div class="loading-state"><span class="loader"></span> Cargando tu área de trabajo…</div>
+}
+else if (Category is null)
+{
+    <section class="category-not-found glass-panel">
+        <span class="micro-label">ÁREA NO DISPONIBLE</span>
+        <h1>No encontramos esta categoría.</h1>
+        <p>Regresa al resumen para elegir una de las áreas disponibles.</p>
+        <a class="button button-primary" href="/">Volver al resumen</a>
+    </section>
+}
+else
+{
+    <div class="page-wrap category-page">
+        <div class="category-page-topline">
+            <div class="category-breadcrumb">
+                <a href="/">Resumen</a><span>／</span><strong>@Category.Name</strong>
+            </div>
+            <a class="button button-primary" href="@($"/pagos?categoria={Category.Key}&crear=true")"><span>＋</span> Nuevo pago</a>
+        </div>
+
+        <nav class="category-switcher" aria-label="Cambiar área de pago">
+            <NavLink href="/" Match="NavLinkMatch.All" class="category-switch-link">
+                <span>◈</span> Todas
+            </NavLink>
+            @foreach (var item in CategoryCatalog.All)
+            {
+                <NavLink href="@($"/categorias/{item.Slug}")" class="category-switch-link">
+                    <span>@item.Icon</span> @item.Name
+                </NavLink>
+            }
+        </nav>
+
+        <section class="category-screen-hero @Category.Theme">
+            <div class="category-screen-copy">
+                <div class="eyebrow"><span class="eyebrow-line"></span> @Category.Kicker</div>
+                <div class="category-screen-title-row">
+                    <span class="category-screen-icon">@Category.Icon</span>
+                    <div>
+                        <h1>@Category.Name</h1>
+                        <p>@Category.Headline</p>
+                    </div>
+                </div>
+                <p class="category-screen-description">@Category.Description</p>
+                <div class="category-screen-tags">
+                    <span>@CategoryPayments.Count() registros</span>
+                    <span>·</span>
+                    <span>@ScheduledCount programados</span>
+                    <span>·</span>
+                    <span>@PaidCount completados</span>
+                </div>
+            </div>
+            <div class="category-hero-balance">
+                <span class="micro-label">IMPORTE POR CUBRIR</span>
+                <strong>$@ScheduledTotal.ToString("N2")</strong>
+                <small>Compromisos pendientes de esta área</small>
+                <div class="category-hero-orbit"><i></i><i></i><i></i></div>
+            </div>
+        </section>
+
+        <section class="category-screen-stats">
+            <article class="category-screen-stat">
+                <span class="micro-label">PAGOS PROGRAMADOS</span>
+                <strong>@ScheduledCount.ToString("00")</strong>
+                <small>Próximos compromisos</small>
+            </article>
+            <article class="category-screen-stat">
+                <span class="micro-label">IMPORTE PROGRAMADO</span>
+                <strong>$@ScheduledTotal.ToString("N0")</strong>
+                <small>Saldo por atender</small>
+            </article>
+            <article class="category-screen-stat">
+                <span class="micro-label">IMPORTE PAGADO</span>
+                <strong>$@PaidTotal.ToString("N0")</strong>
+                <small>@PaidCount pagos completados</small>
+            </article>
+            <article class="category-screen-stat">
+                <span class="micro-label">PRÓXIMO VENCIMIENTO</span>
+                <strong class="next-due-value">@(NextDue?.ToString("dd MMM") ?? "—")</strong>
+                <small>@(NextDue.HasValue ? "Fecha del siguiente pago" : "Sin pagos pendientes")</small>
+            </article>
+        </section>
+
+        <section class="category-screen-content">
+            <div class="category-screen-main glass-panel">
+                <div class="category-screen-section-heading">
+                    <div>
+                        <span class="micro-label">ANÁLISIS DEL ÁREA</span>
+                        <h2>Ritmo de compromisos</h2>
+                        <p>Comparación de los importes registrados por fecha de vencimiento.</p>
+                    </div>
+                    <span class="category-screen-section-icon">@Category.Icon</span>
+                </div>
+
+                @if (CategoryPayments.Any())
+                {
+                    <div class="category-screen-chart">
+                        @foreach (var payment in CategoryPayments.OrderBy(p => p.DueDate).Take(8))
+                        {
+                            <div class="category-screen-bar" title="@DisplayText.PaymentName(payment.Name)">
+                                <span class="category-screen-bar-value">$@payment.Amount.ToString("N0")</span>
+                                <div class="category-screen-bar-track">
+                                    <span style="height: @GetBarHeight(payment.Amount)"></span>
+                                </div>
+                                <small>@payment.DueDate.ToString("dd MMM")</small>
+                            </div>
+                        }
+                    </div>
+                    <div class="category-screen-chart-legend">
+                        <span><i></i> Importe de cada pago</span>
+                        <span>Escala relativa dentro de esta categoría</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="category-empty-state chart-empty">
+                        <span>@Category.Icon</span>
+                        <strong>Esta área está lista para comenzar.</strong>
+                        <small>Cuando registres un pago, aquí aparecerá su distribución por importe y fecha.</small>
+                        <a class="button button-primary" href="@($"/pagos?categoria={Category.Key}&crear=true")">Crear primer pago</a>
+                    </div>
+                }
+
+                <div class="category-area-insight">
+                    <span class="insight-spark">✦</span>
+                    <div>
+                        <strong>@Category.InsightTitle</strong>
+                        <small>@InsightDescription</small>
+                    </div>
+                </div>
+
+                <div class="category-special-panel @Category.Theme">
+                    <div class="category-screen-section-heading">
+                        <div>
+                            <span class="micro-label">ENFOQUE DE @Category.Name.ToUpperInvariant()</span>
+                            <h2>@SpecialHeading</h2>
+                            <p>@SpecialDescription</p>
+                        </div>
+                    </div>
+                    <div class="category-special-grid">
+                        <div class="category-special-stat">
+                            <span>@SpecialMetricOneLabel</span>
+                            <strong>@SpecialMetricOne</strong>
+                        </div>
+                        <div class="category-special-stat">
+                            <span>@SpecialMetricTwoLabel</span>
+                            <strong>@SpecialMetricTwo</strong>
+                        </div>
+                    </div>
+                    <div class="category-special-foot">
+                        <span>✦</span> @Category.ShortDescription
+                    </div>
+                </div>
+            </div>
+
+            <aside class="category-ledger-panel glass-panel">
+                <div class="category-screen-section-heading">
+                    <div>
+                        <span class="micro-label">REGISTRO DE LA CATEGORÍA</span>
+                        <h2>Pagos y vencimientos</h2>
+                        <p>Consulta el detalle de cada compromiso.</p>
+                    </div>
+                    <span class="section-counter">@CategoryPayments.Count() REGISTROS</span>
+                </div>
+
+                @if (CategoryPayments.Any())
+                {
+                    @foreach (var payment in CategoryPayments.OrderBy(p => p.DueDate))
+                    {
+                        <article class="category-ledger-entry">
+                            <div class="category-ledger-date">
+                                <strong>@payment.DueDate.ToString("dd")</strong>
+                                <small>@payment.DueDate.ToString("MMM")</small>
+                            </div>
+                            <div class="category-ledger-details">
+                                <strong>@DisplayText.PaymentName(payment.Name)</strong>
+                                <small>@DisplayText.Frequency(payment.Frequency) · @DisplayText.Method(payment.Method)</small>
+                                <span class="status-pill status-@payment.Status.ToLowerInvariant()">@DisplayText.Status(payment.Status)</span>
+                            </div>
+                            <div class="category-ledger-value">
+                                <strong>$@payment.Amount.ToString("N2")</strong>
+                                @if (payment.Status == "Scheduled")
+                                {
+                                    <button type="button" @onclick="() => MarkPaidAsync(payment.Id)">Marcar pagado</button>
+                                }
+                            </div>
+                        </article>
+                    }
+                }
+                else
+                {
+                    <div class="category-empty-state">
+                        <span>＋</span>
+                        <strong>Sin pagos registrados</strong>
+                        <small>Agrega el primer compromiso para empezar a construir el historial de @Category.Name.ToLowerInvariant().</small>
+                    </div>
+                }
+
+                <div class="category-ledger-footer">
+                    <div><span class="bottomline-dot"></span> Datos guardados en tu espacio</div>
+                    <a href="@($"/pagos?categoria={Category.Key}&crear=true")">Añadir compromiso <span>→</span></a>
+                </div>
+            </aside>
+        </section>
+
+        <div class="category-page-bottomline">
+            <a href="/">← Volver a todas las categorías</a>
+            <span>AutoPay / @Category.Name</span>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string? Slug { get; set; }
+
+    private AppSnapshot? _snapshot;
+    private CategoryDefinition? Category => CategoryCatalog.FindBySlug(Slug);
+
+    private IEnumerable<ScheduledPayment> CategoryPayments =>
+        (_snapshot?.Payments ?? []).Where(p => p.Category.Equals(Category?.Key, StringComparison.OrdinalIgnoreCase));
+
+    private IEnumerable<ScheduledPayment> ScheduledPayments =>
+        CategoryPayments.Where(p => p.Status == "Scheduled");
+
+    private int ScheduledCount => ScheduledPayments.Count();
+    private decimal ScheduledTotal => ScheduledPayments.Sum(p => p.Amount);
+    private int PaidCount => CategoryPayments.Count(p => p.Status == "Paid");
+    private decimal PaidTotal => CategoryPayments.Where(p => p.Status == "Paid").Sum(p => p.Amount);
+    private DateTime? NextDue => ScheduledPayments.OrderBy(p => p.DueDate).Select(p => (DateTime?)p.DueDate).FirstOrDefault();
+
+    private string InsightDescription => ScheduledCount == 0
+        ? "No hay compromisos pendientes. Puedes crear un nuevo registro cuando lo necesites."
+        : ScheduledCount + " pago(s) por atender, con un importe total de " + ScheduledTotal.ToString("N2") + ".";
+
+    private string SpecialHeading => Category?.Key switch
+    {
+        "Salary" => "Control de nómina y honorarios",
+        "Tools" => "Servicios que mantienen tu operación activa",
+        "Software" => "Renovaciones de tu ecosistema digital",
+        "Promotion" => "Inversión y actividad de campañas",
+        "Rent" => "Calendario de espacios e instalaciones",
+        "Learning" => "Presupuesto para desarrollo profesional",
+        _ => "Actividad de la categoría"
+    };
+
+    private string SpecialDescription => Category?.Key switch
+    {
+        "Salary" => "Consulta la suma de compromisos de equipo y la frecuencia de pago registrada.",
+        "Tools" => "Identifica cuánto está comprometido en infraestructura y herramientas de operación.",
+        "Software" => "Anticipa las siguientes renovaciones de licencias y aplicaciones.",
+        "Promotion" => "Mantén visible el presupuesto asignado a acciones de marketing y crecimiento.",
+        "Rent" => "Visualiza los compromisos asociados a espacios físicos y servicios recurrentes.",
+        "Learning" => "Da seguimiento al gasto destinado a cursos, formación y nuevas capacidades.",
+        _ => "Resumen de compromisos registrados."
+    };
+
+    private string SpecialMetricOneLabel => Category?.Key switch
+    {
+        "Salary" => "COMPROMISOS DE NÓMINA",
+        "Tools" => "SERVICIOS REGISTRADOS",
+        "Software" => "SUSCRIPCIONES REGISTRADAS",
+        "Promotion" => "ACCIONES DE CAMPAÑA",
+        "Rent" => "COMPROMISOS DE ESPACIO",
+        "Learning" => "INVERSIONES EN FORMACIÓN",
+        _ => "REGISTROS"
+    };
+
+    private string SpecialMetricTwoLabel => Category?.Key switch
+    {
+        "Salary" => "PRÓXIMA FECHA DE PAGO",
+        "Tools" => "PROVEEDORES ACTIVOS",
+        "Software" => "PRÓXIMA RENOVACIÓN",
+        "Promotion" => "INVERSIÓN PROGRAMADA",
+        "Rent" => "PRÓXIMO VENCIMIENTO",
+        "Learning" => "PAGOS PENDIENTES",
+        _ => "IMPORTE PROGRAMADO"
+    };
+
+    private string SpecialMetricOne => Category?.Key switch
+    {
+        "Tools" => CategoryPayments.Select(p => p.Method).Distinct().Count().ToString("00"),
+        _ => CategoryPayments.Count().ToString("00")
+    };
+
+    private string SpecialMetricTwo => Category?.Key switch
+    {
+        "Salary" or "Software" or "Rent" => NextDue?.ToString("dd MMM") ?? "—",
+        "Tools" => (_snapshot?.Methods.Count(m => m.IsActive) ?? 0).ToString("00"),
+        "Promotion" => "$" + ScheduledTotal.ToString("N0"),
+        "Learning" => ScheduledCount.ToString("00"),
+        _ => "$" + ScheduledTotal.ToString("N0")
+    };
+
+    protected override async Task OnInitializedAsync() =>
+        _snapshot = await Store.GetSnapshotAsync();
+
+    private string GetBarHeight(decimal amount)
+    {
+        var maximum = CategoryPayments.Select(p => p.Amount).DefaultIfEmpty(1m).Max();
+        return $"{Math.Max(12, (double)(amount / maximum * 100m)):0.#}%";
+    }
+
+    private async Task MarkPaidAsync(Guid id)
+    {
+        await Store.UpdatePaymentStatusAsync(id, "Paid");
+        _snapshot = await Store.GetSnapshotAsync();
+    }
+}
