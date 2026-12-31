@@ -143,6 +143,10 @@ public sealed class PaymentStore
             {
                 await using var stream = File.OpenRead(_filePath);
                 _data = await JsonSerializer.DeserializeAsync<AppData>(stream, _jsonOptions) ?? CreateDemoData();
+                if (EnsureCategoryCoverage(_data))
+                {
+                    await PersistLockedAsync();
+                }
             }
             else
             {
@@ -151,6 +155,29 @@ public sealed class PaymentStore
             }
         }
         finally { _gate.Release(); }
+    }
+
+    private static bool EnsureCategoryCoverage(AppData data)
+    {
+        // Migrate old local workspaces that were created before the Salary category existed.
+        // Keep all existing user data and add a single sample payroll record only when needed.
+        if (data.Payments.Any(p => p.Category.Equals("Salary", StringComparison.OrdinalIgnoreCase)))
+        {
+            return false;
+        }
+
+        data.Payments.Add(new ScheduledPayment
+        {
+            Name = "Operations payroll",
+            Category = "Salary",
+            Amount = 18500m,
+            DueDate = DateTime.Today.AddDays(2),
+            Frequency = "Monthly",
+            Method = "Wise",
+            Customer = data.Settings.WorkspaceName
+        });
+
+        return true;
     }
 
     private async Task PersistLockedAsync()
@@ -167,11 +194,18 @@ public sealed class PaymentStore
         {
             Payments =
             [
-                new() { Name = "Workspace software", Category = "Software", Amount = 75m, DueDate = today.AddDays(2), Frequency = "Monthly", Method = "Wise", Customer = "Northstar Studio" },
+                new() { Name = "Operations payroll", Category = "Salary", Amount = 18500m, DueDate = today.AddDays(2), Frequency = "Monthly", Method = "Wise", Customer = "Northstar Studio" },
+                new() { Name = "Contractor payroll", Category = "Salary", Amount = 6200m, DueDate = today.AddDays(16), Frequency = "Monthly", Method = "Bank transfer", Customer = "Northstar Studio" },
                 new() { Name = "Cloud infrastructure", Category = "Tools", Amount = 215m, DueDate = today.AddDays(5), Frequency = "Monthly", Method = "Visa •• 4242", Customer = "Northstar Studio" },
+                new() { Name = "Analytics platform", Category = "Tools", Amount = 120m, DueDate = today.AddDays(12), Frequency = "Monthly", Method = "Wise", Customer = "Northstar Studio" },
+                new() { Name = "Workspace software", Category = "Software", Amount = 75m, DueDate = today.AddDays(3), Frequency = "Monthly", Method = "Wise", Customer = "Northstar Studio" },
+                new() { Name = "Design suite", Category = "Software", Amount = 42m, DueDate = today.AddDays(18), Frequency = "Monthly", Method = "Visa •• 4242", Customer = "Northstar Studio" },
                 new() { Name = "Growth campaign", Category = "Promotion", Amount = 480m, DueDate = today.AddDays(10), Frequency = "Quarterly", Method = "Wise", Customer = "Northstar Studio" },
+                new() { Name = "Paid media budget", Category = "Promotion", Amount = 360m, DueDate = today.AddDays(24), Frequency = "Monthly", Method = "Visa •• 4242", Customer = "Northstar Studio" },
                 new() { Name = "Office lease", Category = "Rent", Amount = 1250m, DueDate = today.AddDays(15), Frequency = "Monthly", Method = "Bank transfer", Customer = "Northstar Studio" },
-                new() { Name = "Design resources", Category = "Learning", Amount = 39m, DueDate = today.AddDays(21), Frequency = "Monthly", Method = "Visa •• 4242", Customer = "Northstar Studio" }
+                new() { Name = "Equipment storage", Category = "Rent", Amount = 180m, DueDate = today.AddDays(20), Frequency = "Monthly", Method = "Bank transfer", Customer = "Northstar Studio" },
+                new() { Name = "Design resources", Category = "Learning", Amount = 39m, DueDate = today.AddDays(21), Frequency = "Monthly", Method = "Visa •• 4242", Customer = "Northstar Studio" },
+                new() { Name = "Product leadership course", Category = "Learning", Amount = 129m, DueDate = today.AddDays(27), Frequency = "Quarterly", Method = "Wise", Customer = "Northstar Studio" }
             ],
             Methods =
             [
