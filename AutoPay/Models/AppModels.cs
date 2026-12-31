@@ -24,13 +24,13 @@ public sealed class ScheduledPayment
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
-    [Required, StringLength(80, MinimumLength = 2)]
+    [Required(ErrorMessage = "El nombre del pago es obligatorio."), StringLength(80, MinimumLength = 2, ErrorMessage = "El nombre debe tener entre 2 y 80 caracteres.")]
     public string Name { get; set; } = string.Empty;
 
     [Required]
     public string Category { get; set; } = "Software";
 
-    [Range(1, 100000000)]
+    [Range(1, 100000000, ErrorMessage = "El importe debe ser mayor que cero.")]
     public decimal Amount { get; set; } = 75m;
 
     public DateTime DueDate { get; set; } = DateTime.Today.AddDays(1);
@@ -76,10 +76,10 @@ public sealed class CustomerRecord
 
 public sealed class WorkspaceSettings
 {
-    [Required, StringLength(60)]
+    [Required(ErrorMessage = "El nombre del espacio es obligatorio."), StringLength(60, ErrorMessage = "El nombre no puede superar los 60 caracteres.")]
     public string WorkspaceName { get; set; } = "Northstar Studio";
 
-    [Required, EmailAddress]
+    [Required(ErrorMessage = "El correo de facturación es obligatorio."), EmailAddress(ErrorMessage = "Escribe una dirección de correo válida.")]
     public string BillingEmail { get; set; } = "finance@northstar.example";
 
     public string Currency { get; set; } = "USD";
